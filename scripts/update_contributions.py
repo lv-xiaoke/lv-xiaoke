@@ -52,7 +52,7 @@ def classify(item):
         return "成果记录", "已合并，保留为贡献记录。"
     if item["state"] == "CLOSED":
         return "待你处理", "查看关闭原因，决定修复后重提还是归档。"
-    checks = item.get("statusCheckRollup { state }")
+    rollup = item.get("statusCheckRollup") or {}\n    checks = rollup.get("state")
     if checks in {"FAILURE", "ERROR"}:
         return "待你处理", "修复失败检查后推送更新。"
     if checks in {None, "EXPECTED", "PENDING"}:
