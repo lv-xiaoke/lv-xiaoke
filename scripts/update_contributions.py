@@ -1,4 +1,4 @@
-"""Refresh the public, external pull requests in the profile README."""
+"""Refresh public, external pull requests in the profile README."""
 
 import json
 import subprocess
@@ -16,7 +16,10 @@ query($q: String!, $cursor: String) {
     nodes {
       ... on PullRequest {
         author { login }
-        number mergedAt
+        number title state isDraft mergedAt updatedAt
+        url
+        reviewDecision
+        statusCheckRollupState
         repository { nameWithOwner visibility stargazerCount }
       }
     }
@@ -26,7 +29,7 @@ query($q: String!, $cursor: String) {
 
 
 def fetch():
-    query = f"author:{USER} is:pr is:merged is:public -user:{USER}"
+    query = f"author:{USER} is:pr is:public -user:{USER}"
     args = ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"q={query}"]
     items = []
     cursor = None
@@ -38,35 +41,66 @@ def fetch():
         data = result["data"]["search"]
         items.extend(data["nodes"])
         if not data["pageInfo"]["hasNextPage"]:
-            if not items or len(items) != data["issueCount"]:
-                raise RuntimeError("Missing search results. Keeping the previous table.")
+            if len(items) != data["issueCount"]:
+                raise RuntimeError("Missing search results. Keeping the previous tables.")
             return items
         cursor = data["pageInfo"]["endCursor"]
 
 
+def classify(item):
+    if item["mergedAt"]:
+        return "成果记录", "已合并，保留为贡献记录。"
+    if item["state"] == "CLOSED":
+        return "待你处理", "查看关闭原因，决定修复后重提还是归档。"
+    checks = item.get("statusCheckRollupState")
+    if checks in {"FAILURE", "ERROR"}:
+        return "待你处理", "修复失败检查后推送更新。"
+    if checks in {None, "EXPECTED", "PENDING"}:
+        return "待你处理", "确认 CI 或检查状态，必要时补充测试。"
+    return "等待维护者处理", "等待维护者审查，数日无回应后礼貌跟进。"
+
+
 def render(items):
-    projects = {}
+    external = []
     for item in items:
         repo = item["repository"]
-        full_name = repo["nameWithOwner"]
-        owner, _ = full_name.split("/")
-        if (repo["visibility"] != "PUBLIC" or owner.lower() == USER
-                or not item["mergedAt"] or item["author"]["login"].lower() != USER):
-            continue
-        stars, numbers = projects.setdefault(full_name, (repo["stargazerCount"], set()))
-        numbers.add(item["number"])
-    if not projects:
-        raise RuntimeError("No external contributions found. Keeping the previous table.")
+        owner = repo["nameWithOwner"].split("/", 1)[0]
+        if (repo["visibility"] == "PUBLIC"
+                and owner.lower() != USER
+                and item["author"]["login"].lower() == USER):
+            item["bucket"], item["next_action"] = classify(item)
+            external.append(item)
+    if not external:
+        raise RuntimeError("No external contributions found. Keeping the previous tables.")
 
-    rows = ["| Project | Stars | Merged | PRs |", "| :--- | ---: | ---: | :--- |"]
-    for full_name in sorted(projects, key=lambda key: (-projects[key][0], key.lower())):
-        stars, numbers = projects[full_name]
-        url = f"https://github.com/{full_name}"
-        label = "Orca" if full_name.lower() == "stablyai/orca" else full_name.split("/")[1]
-        merged = f"{url}/pulls?q=is%3Apr+is%3Amerged+author%3A{USER}"
-        links = ", ".join(f"[#{n}]({url}/pull/{n})" for n in sorted(numbers, reverse=True))
-        rows.append(f"| [{label}]({url}) | {stars:,} | [{len(numbers)}]({merged}) | {links} |")
-    return "\n".join(rows)
+    sections = [("待你处理", "需要你修复、确认或决定是否重提的 PR"),
+                ("等待维护者处理", "检查通过并等待项目维护者审查的 PR"),
+                ("成果记录", "已经合并的外部项目贡献")]
+    lines = []
+    for bucket, description in sections:
+        lines.append(f"### {bucket}")
+        lines.append("")
+        lines.append(f"{description}。")
+        lines.append("")
+        lines.append("| PR | Project | Stars | Status | Next action |")
+        lines.append("| :--- | :--- | ---: | :--- | :--- |")
+        selected = [item for item in external if item["bucket"] == bucket]
+        selected.sort(key=lambda item: (-item["repository"]["stargazerCount"],
+                                        item["repository"]["nameWithOwner"].lower(),
+                                        -item["number"]))
+        for item in selected:
+            repo = item["repository"]["nameWithOwner"]
+            repo_url = f"https://github.com/{repo}"
+            status = "已合并" if item["mergedAt"] else ("开放中" if item["state"] == "OPEN" else "已关闭，未合并")
+            if item["isDraft"]:
+                status += "（Draft）"
+            lines.append(
+                f"| [#{item['number']}]({item['url']}) {item['title']} | "
+                f"[{repo}]({repo_url}) | {item['repository']['stargazerCount']:,} | "
+                f"{status} | {item['next_action']} |"
+            )
+        lines.append("")
+    return "\n".join(lines).rstrip()
 
 
 if __name__ == "__main__":
