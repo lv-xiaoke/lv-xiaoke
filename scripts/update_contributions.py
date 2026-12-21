@@ -1,5 +1,4 @@
 """Refresh public, external pull requests in the profile README."""
-
 import json
 import subprocess
 from pathlib import Path
@@ -16,9 +15,7 @@ query($q: String!, $cursor: String) {
     nodes {
       ... on PullRequest {
         author { login }
-        number title state isDraft mergedAt updatedAt
-        url
-        reviewDecision
+        number title state isDraft mergedAt updatedAt url
         statusCheckRollup { state }
         repository { nameWithOwner visibility stargazerCount }
       }
@@ -31,8 +28,7 @@ query($q: String!, $cursor: String) {
 def fetch():
     query = f"author:{USER} is:pr is:public -user:{USER}"
     args = ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"q={query}"]
-    items = []
-    cursor = None
+    items, cursor = [], None
     while True:
         page = ["-f", f"cursor={cursor}"] if cursor else []
         result = json.loads(subprocess.check_output(args + page))
@@ -66,43 +62,26 @@ def render(items):
     for item in items:
         repo = item["repository"]
         owner = repo["nameWithOwner"].split("/", 1)[0]
-        if (repo["visibility"] == "PUBLIC"
-                and owner.lower() != USER
-                and item["author"]["login"].lower() == USER):
+        if repo["visibility"] == "PUBLIC" and owner.lower() != USER and item["author"]["login"].lower() == USER:
             item["bucket"], item["next_action"] = classify(item)
             external.append(item)
     if not external:
         raise RuntimeError("No external contributions found. Keeping the previous tables.")
 
-    sections = [("待你处理", "需要你修复、确认或决定是否重提的 PR"),
-                ("等待维护者处理", "检查通过并等待项目维护者审查的 PR"),
-                ("成果记录", "已经合并的外部项目贡献")]
+    sections = [("待你处理", "需要你修复、确认或决定是否重提的 PR"), ("等待维护者处理", "检查通过并等待项目维护者审查的 PR"), ("成果记录", "已经合并的外部项目贡献")]
     lines = []
     for bucket, description in sections:
-        lines.append(f"### {bucket}")
-        lines.append("")
-        lines.append(f"{description}。")
-        lines.append("")
-        lines.append("| PR | Project | Stars | Status | Next action |")
-        lines.append("| :--- | :--- | ---: | :--- | :--- |")
+        lines += [f"### {bucket}", "", f"{description}。", "", "| PR | Project | Stars | Status | Next action |", "| :--- | :--- | ---: | :--- | :--- |"]
         selected = [item for item in external if item["bucket"] == bucket]
-        selected.sort(key=lambda item: (-item["repository"]["stargazerCount"],
-                                        item["repository"]["nameWithOwner"].lower(),
-                                        -item["number"]))
+        selected.sort(key=lambda item: (-item["repository"]["stargazerCount"], item["repository"]["nameWithOwner"].lower(), -item["number"]))
         for item in selected:
             repo = item["repository"]["nameWithOwner"]
-            repo_url = f"https://github.com/{repo}"
             status = "已合并" if item["mergedAt"] else ("开放中" if item["state"] == "OPEN" else "已关闭，未合并")
             if item["isDraft"]:
                 status += "（Draft）"
-            lines.append(
-                f"| [#{item['number']}]({item['url']}) {item['title']} | "
-                f"[{repo}]({repo_url}) | {item['repository']['stargazerCount']:,} | "
-                f"{status} | {item['next_action']} |"
-            )
+            lines.append(f"| [#{item['number']}]({item['url']}) {item['title']} | [{repo}](https://github.com/{repo}) | {item['repository']['stargazerCount']:,} | {status} | {item['next_action']} |")
         lines.append("")
-    return "
-".join(lines).rstrip()
+    return "\n".join(lines).rstrip()
 
 
 if __name__ == "__main__":
@@ -111,12 +90,7 @@ if __name__ == "__main__":
         raise ValueError("Expected one contributions block")
     before, rest = original.split(START)
     _, after = rest.split(END)
-    table = render(fetch())
-    updated = f"{before}{START}
-
-{table}
-
-{END}{after}"
+    updated = f"{before}{START}\n\n{render(fetch())}\n\n{END}{after}"
     if updated != original:
         README.write_text(updated, encoding="utf-8")
         print("Updated contributions.")
