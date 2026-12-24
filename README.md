@@ -30,9 +30,10 @@
 
 | Project | Stars | Pull Request | Merged |
 | :--- | ---: | :--- | :--- |
-| [stablyai/orca](https://github.com/stablyai/orca) | 205,990 | [#76102](https://github.com/stablyai/orca/pull/76102) fix(bots): show disconnected hosts in the collapsed Bots bar | 2026-12 |
-| [stablyai/orca](https://github.com/stablyai/orca) | 205,990 | [#76101](https://github.com/stablyai/orca/pull/76101) fix(bots): hide the reorder indicator outside Manual sort | 2026-12 |
-| [stablyai/orca](https://github.com/stablyai/orca) | 205,990 | [#69789](https://github.com/stablyai/orca/pull/69789) fix(browser): skip extension frame lookup on failed loads without frame IDs | 2026-12 |
-| [kubernetes/kubernetes](https://github.com/kubernetes/kubernetes) | 127,894 | [#145067](https://github.com/kubernetes/kubernetes/pull/145067) kubeadm: support autoloading zsh completions from fpath | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 208,966 | [#76102](https://github.com/stablyai/orca/pull/76102) fix(bots): show disconnected hosts in the collapsed Bots bar | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 208,966 | [#76101](https://github.com/stablyai/orca/pull/76101) fix(bots): hide the reorder indicator outside Manual sort | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 208,966 | [#69864](https://github.com/stablyai/orca/pull/69864) fix(antigravity): prevent false /compact success for custom agents | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 208,966 | [#69789](https://github.com/stablyai/orca/pull/69789) fix(browser): skip extension frame lookup on failed loads without frame IDs | 2026-12 |
+| [kubernetes/kubernetes](https://github.com/kubernetes/kubernetes) | 127,793 | [#145067](https://github.com/kubernetes/kubernetes/pull/145067) kubeadm: support autoloading zsh completions from fpath | 2026-12 |
 
 <!-- contributions:end -->
