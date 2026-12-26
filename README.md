@@ -30,10 +30,12 @@
 
 | Project | Stars | Pull Request | Merged |
 | :--- | ---: | :--- | :--- |
-| [stablyai/orca](https://github.com/stablyai/orca) | 211,911 | [#76102](https://github.com/stablyai/orca/pull/76102) fix(bots): show disconnected hosts in the collapsed Bots bar | 2026-12 |
-| [stablyai/orca](https://github.com/stablyai/orca) | 211,911 | [#76101](https://github.com/stablyai/orca/pull/76101) fix(bots): hide the reorder indicator outside Manual sort | 2026-12 |
-| [stablyai/orca](https://github.com/stablyai/orca) | 211,911 | [#69864](https://github.com/stablyai/orca/pull/69864) fix(antigravity): prevent false /compact success for custom agents | 2026-12 |
-| [stablyai/orca](https://github.com/stablyai/orca) | 211,911 | [#69789](https://github.com/stablyai/orca/pull/69789) fix(browser): skip extension frame lookup on failed loads without frame IDs | 2026-12 |
-| [kubernetes/kubernetes](https://github.com/kubernetes/kubernetes) | 127,833 | [#145067](https://github.com/kubernetes/kubernetes/pull/145067) kubeadm: support autoloading zsh completions from fpath | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 213,962 | [#76102](https://github.com/stablyai/orca/pull/76102) fix(bots): show disconnected hosts in the collapsed Bots bar | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 213,962 | [#76101](https://github.com/stablyai/orca/pull/76101) fix(bots): hide the reorder indicator outside Manual sort | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 213,962 | [#69864](https://github.com/stablyai/orca/pull/69864) fix(antigravity): prevent false /compact success for custom agents | 2026-12 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 213,962 | [#69789](https://github.com/stablyai/orca/pull/69789) fix(browser): skip extension frame lookup on failed loads without frame IDs | 2026-12 |
+| [kubernetes/kubernetes](https://github.com/kubernetes/kubernetes) | 127,869 | [#145067](https://github.com/kubernetes/kubernetes/pull/145067) kubeadm: support autoloading zsh completions from fpath | 2026-12 |
+| [2dust/v2rayN](https://github.com/2dust/v2rayN) | 123,766 | [#10922](https://github.com/2dust/v2rayN/pull/10922) fix(subscription): preserve local Mux settings when refreshing matching nodes | 2026-12 |
+| [codexu/note-gen](https://github.com/codexu/note-gen) | 13,169 | [#1398](https://github.com/codexu/note-gen/pull/1398) feat(#1319): collapse or expand all headings in the outline | 2026-12 |
 
 <!-- contributions:end -->
