@@ -1,4 +1,4 @@
-"""Render a year of combined commit totals without publishing repository data."""
+"""Render combined daily commits since registration, capped at a rolling year."""
 
 import csv
 import json
@@ -9,7 +9,6 @@ from base64 import b64encode
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from random import Random
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
@@ -19,6 +18,7 @@ ASSETS = ROOT / "docs"
 SCENE = ROOT / "assets" / "starfall.webp"
 SNAPSHOT = Path(__file__).with_name("activity-snapshot.json")
 DAY = timedelta(days=1)
+CREATED = date(2026, 4, 27)  # lv-xiaoke, UTC
 PUBLIC_QUERY = """query($who:String!, $from:DateTime!, $to:DateTime!) {
   user(login:$who) {
     contributionsCollection(from:$from, to:$to) {
@@ -70,6 +70,12 @@ def public_commits(start, end):
     return counts
 
 
+def window_start(today):
+    """Align full years to Sunday, without backfilling before registration."""
+    first = today - 364 * DAY
+    return max(CREATED, first - ((first.weekday() + 1) % 7) * DAY)
+
+
 def read_counts(today, source=SNAPSHOT):
     """Use a pooled daily baseline, then refresh new public commits in UTC.
 
@@ -84,8 +90,7 @@ def read_counts(today, source=SNAPSHOT):
             or any(type(n) is not int or n < 0 for n in baseline.values())
             or not 0 <= known_public <= baseline.get(cutoff, 0)):
         raise ValueError("Invalid daily snapshot")
-    first = today - 364 * DAY
-    first -= ((first.weekday() + 1) % 7) * DAY
+    first = window_start(today)
     counts = {first + i * DAY: baseline.get(first + i * DAY, 0)
               for i in range((today - first).days + 1)}
     start = max(first, cutoff)
@@ -94,27 +99,7 @@ def read_counts(today, source=SNAPSHOT):
         for day, n in public_commits(start, end).items():
             counts[day] += max(0, n - known_public) if day == cutoff else n
         start = end + DAY
-    return counts, simulation(baseline, cutoff, first)
-
-
-def simulation(baseline, cutoff, first):
-    """Model only the period before the earliest observation, never gaps or totals.
-
-    Shuffle each 14-day block separately. Both recorded zeroes and busy days
-    retain their frequency. Re-running tomorrow does not reshuffle the past.
-    """
-    window = [baseline.get(cutoff - i * DAY, 0) for i in range(14)]
-    start = min((day for day, n in baseline.items() if n), default=first)
-    stars = {}
-    while start > first:
-        block = window.copy()
-        Random(start.toordinal()).shuffle(block)
-        start -= 14 * DAY
-        for index, count in enumerate(block):
-            day = start + index * DAY
-            if day >= first and count:
-                stars[day] = count
-    return stars
+    return counts
 
 
 def intensity(count):
@@ -195,9 +180,8 @@ def lettering():
     return "".join(parts)
 
 
-def scene(mobile):
+def scene(mobile, width, height):
     image = b64encode(SCENE.read_bytes()).decode("ascii")
-    width, height = (600, 621) if mobile else (1120, 417)
     left, top, sky_width, sky_height = (240, 0, 380, 146) if mobile else (455, -16, 665, 209)
     size, x = ("3.05 3.6", 26) if mobile else ("5", 34)
     shore = 146 if mobile else 181
@@ -288,20 +272,21 @@ text{font-family:Consolas,'Liberation Mono',monospace;font-size:16px;fill:#c0d9f
 """
 
 
-def runner(path, pickups, x0, mobile):
+def runner(path, pickups, split, row_shift):
     """One shared timeline drives the head, followers, gems and both gauges."""
     # The leading and trailing extra columns hide the loop reset. Give the
     # fully collected board a short pause and restore all gems before looping.
     period = len(path) + 14
     tick = min(.18, 42 / period)
     start = min(14, pickups[0][0] - 2) if pickups else 12
+    wrap = split * STEP
 
     def at(index):
         return f"{100 * index / period:.4f}%"
 
     def position(index):
         x, y = path[index]
-        return x0 + STEP * x, 215 + STEP * y
+        return STEP * x, STEP * y
 
     def animation(name, lag=0, easing="linear"):
         return f"{name} {period*tick:.4f}s {easing} {(lag-start-period)*tick:.4f}s infinite"
@@ -322,7 +307,7 @@ def runner(path, pickups, x0, mobile):
     body = []
     for i in range(len(colors), -1, -1):
         # The fallback pose is visible even when SVG animation is disabled.
-        px, py = position(14-i)
+        px, py = position(min(len(path) - 1, 14 - i))
         sprite = ('<use xlink:href="#dragon" class="head"/>' if i == 0 else
                   f'<use xlink:href="#scale" fill="{colors[i-1]}" transform="scale({1-max(0,i-5)*.087:.3f})"/>')
         body.append(f'<g transform="translate({px} {py})" style="animation:{animation("swim", i)}">{sprite}</g>')
@@ -330,8 +315,9 @@ def runner(path, pickups, x0, mobile):
     # This lets the head wrap while the tail is still in the first half.
     strip = '<g clip-path="url(#strip)">' + "".join(body) + '</g>'
     dragon = strip
-    if mobile:
-        dragon += '<g transform="translate(-540 204)">' + strip.replace('#strip', '#lower') + '</g>'
+    if row_shift:
+        dragon += (f'<g transform="translate({-wrap} {row_shift})">'
+                   + strip.replace('#strip', '#lower') + '</g>')
 
     def score(number):
         return f"transform:translateY({-number*28}px)"
@@ -346,8 +332,8 @@ def runner(path, pickups, x0, mobile):
         bar.append(f"{t}{{{fill(n-1)}}}{at(frame+.52)}{{{fill(n)}}}")
         # Reward the pickup with a flash. Never fade older dates into the grid.
         px, py = position(frame)
-        if mobile and day // 7 >= 27:
-            px, py = px - 540, py + 204
+        if day // 7 >= split:
+            px, py = px - wrap, py + row_shift
         bursts.append(f'<g transform="translate({px} {py})"><use class="spark" xlink:href="#flash" '
                       f'style="animation:{animation("spark", frame)}"/></g>')
     styles += [
@@ -361,8 +347,7 @@ def runner(path, pickups, x0, mobile):
     return "\n".join(styles), dragon + "".join(bursts)
 
 
-def footer(width, gems, mobile):
-    y = 587 if mobile else 383
+def footer(width, gems, y):
     start, end = (215 if gems < 100 else 231), width - 250
     length = end - start
     ticks = "".join(f"M{i} -7v14" for i in range(16, length, 16))
@@ -387,75 +372,120 @@ def footer(width, gems, mobile):
     )
 
 
-def render(counts, estimates, mobile=False):
+def calendar_layout(days, mobile):
+    """Fit the weeks actually present. Both mobile rows use the same cell size."""
+    offset = (days[0].weekday() + 1) % 7
+    columns = (offset + len(days) + 6) // 7
+    width = 600 if mobile else 1120
+    split = (columns + 1) // 2 if mobile and columns > 27 else columns
+    step = min(30, round((width - 60) / split, 2))
+    dy = round(step * 7 + 64) if columns > split else 0
+    height = 277 + round(step * 7) + dy
+    return dict(width=width, height=height, offset=offset, step=step, split=split,
+                x0=round((width - (split - 1) * step) / 2, 3), y0=205 + step / 2,
+                dy=dy, footer=height - 28)
+
+
+def month_labels(days, layout):
+    """Show the partial first month even if the next one begins the same week."""
+    last_x = {}
+    split, step = layout["split"], layout["step"]
+    for i, day in enumerate(days):
+        if i and day.day != 1:
+            continue
+        col = (i + layout["offset"]) // 7
+        if col == split - 1 and layout["dy"]:
+            col += 1
+        panel, column = divmod(col, split)
+        x = layout["x0"] + (column - .4) * step
+        x = max(last_x.get(panel, -50) + 47, x)
+        if x + 31 > layout["width"] - 8:
+            continue
+        last_x[panel] = x
+        y = 193 + panel * layout["dy"]
+        yield f'<text x="{x:.2f}" y="{y}">{MONTHS[day.month-1]}</text>'
+
+
+def render(counts, mobile=False):
     days = sorted(counts)
-    total = sum(counts.values())
-    if (not 365 <= len(days) <= 371 or days[0].weekday() != 6
+    if (not days or days[0] < CREATED or days[0] != window_start(days[-1])
             or (days[-1] - days[0]).days + 1 != len(days)
             or any(type(n) is not int or n < 0 for n in counts.values())):
-        raise ValueError("Expected a complete calendar of daily totals")
-    if any(d not in counts or counts[d] or n <= 0 for d, n in estimates.items()):
-        raise ValueError("Simulation must never overlap recorded activity")
-    columns = (len(days) + 6) // 7
-    active = sum(n > 0 for n in counts.values())
-    levels = [intensity(counts[d] or estimates.get(d, 0)) for d in days]
-    width, height = (600, 621) if mobile else (1120, 417)
-    x0 = 40 if mobile else (width - (columns-1) * STEP) // 2
-    route, hits = itinerary(levels)
-    styles, dragon = runner(route, hits, x0, mobile)
+        raise ValueError("Expected continuous daily totals within the account's lifetime")
+
+    layout = calendar_layout(days, mobile)
+    width, height = layout["width"], layout["height"]
+    split, offset = layout["split"], layout["offset"]
+    x0, y0, step = layout["x0"], layout["y0"], layout["step"]
+    scale = step / STEP
+    row_shift = round(layout["dy"] / scale, 5)
+    # Empty weekday slots keep the first Monday in row one. They are never
+    # rendered, exported or included in the interactive date index.
+    levels = [intensity(counts[d]) for d in days]
+    route, hits = itinerary([0] * offset + levels)
+    styles, dragon = runner(route, hits, split, row_shift)
+    columns = (offset + len(days) + 6) // 7
+    clips = [f'<clipPath id="strip"><rect x="-16" y="-18" '
+             f'width="{split*STEP + (6 if row_shift else 12)}" height="155"/></clipPath>']
+    if row_shift:
+        clips.append(f'<clipPath id="lower"><rect x="{split*STEP-10}" y="-18" '
+                     f'width="{(columns-split)*STEP+6}" height="155"/></clipPath>')
+
+    total, active = sum(counts.values()), len(hits)
     label = f"{total:,} commit{'s' if total != 1 else ''}"
-    # The day inspector reads only this minimal, anonymous series from its image.
-    series = json.dumps({"first": str(days[0]), "counts": [counts[d] for d in days]})
+    days_label = f"{active} active day{'s' if active != 1 else ''}"
+    first, last = days[0], days[-1]
+    start = f"{MONTHS[first.month-1]} {first.day}"
+    if first.year != last.year:
+        start += f", {first.year}"
+    span = f"{start} – {MONTHS[last.month-1]} {last.day}, {last.year}"
+    series = json.dumps({"first": str(first), "counts": [counts[d] for d in days], "layout": layout})
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
-        f'<title id="title">lv-xiaoke · Starfall Run · {label} in the last year</title>',
+        f'<title id="title">lv-xiaoke · Starfall Run · {label} · {span}</title>',
         f'<metadata id="series">{series}</metadata>',
-        f'<desc id="desc">Combined commit calendar from {days[0]} to {days[-1]}. '
-        f'{active} active days. The dragon collects {len(hits)} gems in Starfall Run.</desc>',
+        f'<desc id="desc">Combined commit calendar from {first} to {last}. '
+        f'{days_label}. Each active day has one gem.</desc>',
         '<defs>', GRADIENTS, symbols(),
         f'<clipPath id="card"><rect width="{width}" height="{height}" rx="18"/></clipPath>',
         '<clipPath id="digit"><rect x="-42" y="-14" width="44" height="28"/></clipPath>',
-        f'<clipPath id="strip"><rect x="{x0-16}" y="197" width="{586-x0 if mobile else width-2*x0+32}" height="155"/></clipPath>',
-        f'<clipPath id="lower"><rect x="570" y="197" width="{(columns-27)*STEP+6}" height="155"/></clipPath>',
-        '</defs>',
+        *clips, '</defs>',
         '<style>', STYLE, '.score text{font-size:21px;font-weight:700;fill:#ffde87}', styles, '</style>',
-        '<g clip-path="url(#card)">', scene(mobile),
+        '<g clip-path="url(#card)">', scene(mobile, width, height),
     ]
-    days_label = f"{active} active day{'s' if active != 1 else ''}"
     if mobile:
-        parts += [f'<text x="26" y="108" style="font-size:20px;font-weight:bold;fill:white">{label}</text>',
-                  f'<text x="26" y="133" style="font-size:17px;fill:#92e8e3">{days_label}</text>']
+        parts += [f'<text x="26" y="105" style="font-size:20px;font-weight:bold;fill:white">{label}</text>',
+                  f'<text x="26" y="129" style="font-size:17px;fill:#92e8e3">{days_label}</text>',
+                  f'<text x="26" y="157" style="font-size:15px">{span}</text>']
     else:
-        parts += [f'<text x="34" y="119" style="font-size:20px;fill:white">{label} in the last year</text>',
-                  f'<text x="34" y="146" style="font-size:17px;fill:#92e8e3">{days_label}</text>']
+        parts += [f'<text x="34" y="119" style="font-size:19px;fill:white">{label} · {days_label}</text>',
+                  f'<text x="34" y="146" style="font-size:17px;fill:#92e8e3">{span}</text>']
 
-    for i, (day, level) in enumerate(zip(days, levels)):
+    parts.extend(month_labels(days, layout))
+    parts.append(f'<g transform="translate({x0} {y0}) scale({scale})">')
+    for i, level in enumerate(levels, start=offset):
         col, row = divmod(i, 7)
-        panel = int(mobile and col >= 27)
-        x = x0 + STEP * (col - panel*27)
-        y = 215 + 204 * panel
-        if day.day == 1 and col <= columns - 2:
-            # A month starting in the last column mainly falls in panel two.
-            mx, my = (32, 397) if mobile and col == 26 else (x-8, y-22)
-            parts.append(f'<text x="{mx}" y="{my}">{MONTHS[day.month-1]}</text>')
-        parts.append(f'<use xlink:href="#tile" x="{x}" y="{y + row*STEP}"/>')
+        panel, column = divmod(col, split)
+        x, y = STEP * column, STEP * row + panel * row_shift
+        parts.append(f'<use xlink:href="#tile" x="{x}" y="{y:.5f}"/>')
         if level:
-            parts.append(f'<use class="pickup" xlink:href="#gem{level}" x="{x}" y="{y + row*STEP}"/>')
+            parts.append(f'<use class="pickup" xlink:href="#gem{level}" x="{x}" y="{y:.5f}"/>')
     parts.extend([
-        '<g id="game">', dragon, footer(width, len(hits), mobile), '</g></g>',
+        '<g id="game">', dragon, '</g></g>',
+        '<g id="progress">', footer(width, active, layout["footer"]-6), '</g></g>',
         f'<rect x="1" y="1" width="{width-2}" height="{height-2}" rx="17" fill="none" stroke="#2d4674" stroke-width="1.5"/>',
         '</svg>\n'
     ])
     return "\n".join(parts)
 
 
-def publish(counts, estimates):
+def publish(counts):
     """Stage both sizes and the real daily totals before replacing any files."""
     with TemporaryDirectory(dir=ASSETS) as temp:
         targets = ["activity.svg", "activity-mobile.svg"]
         for filename in targets:
-            svg = render(counts, estimates, mobile=filename == "activity-mobile.svg")
+            svg = render(counts, mobile=filename == "activity-mobile.svg")
             ElementTree.fromstring(svg)
             (Path(temp) / filename).write_bytes(svg.encode("utf-8"))
         daily = "activity-daily.csv"
@@ -468,8 +498,8 @@ def publish(counts, estimates):
 
 
 def main():
-    counts, estimates = read_counts(datetime.now(timezone.utc).date())
-    publish(counts, estimates)
+    counts = read_counts(datetime.now(timezone.utc).date())
+    publish(counts)
     print(f"Rendered {sum(counts.values())} commits across {sum(bool(n) for n in counts.values())} days")
 
 

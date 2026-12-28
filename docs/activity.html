@@ -17,9 +17,10 @@ a{color:#7ef7df;text-decoration:none}
 a:hover{text-decoration:underline}
 nav a:first-child{font-weight:650;color:#ebf3ff}
 nav a:last-child{font:14px monospace}
-#board{position:relative;aspect-ratio:1120/417;border-radius:16px;outline-offset:4px}
+#board{position:relative;border-radius:16px;outline-offset:4px}
 #board.ready{cursor:crosshair}
-img{display:block;width:100%}
+img{display:block;width:100%;height:100%}
+img[hidden]{display:none}
 #marker{position:absolute;transform:translate(-50%,-50%);border:2px solid white;border-radius:4px;box-shadow:0 0 0 2px #081835,0 0 14px #a8ffec;pointer-events:none}
 .stats{font:18px ui-monospace,monospace}
 time{color:#afc8ed}
@@ -32,7 +33,6 @@ aside{border-top:1px solid #263858;padding-top:17px;display:flex;flex-wrap:wrap;
 nav .arrows{gap:20px}
 @media(max-width:640px){
   main{padding:12px 14px}
-  #board{aspect-ratio:600/621}
   .stats{align-items:flex-start;flex-direction:column;gap:5px;font-size:16px}
   .arrows{gap:8px}
   aside{font-size:13px}
@@ -42,7 +42,7 @@ nav .arrows{gap:20px}
 <body>
 <main>
   <nav><a href="https://github.com/lv-xiaoke">← Xiaoke Lv</a>
-    <div class="arrows"><button id="view" disabled>…</button><a href="./activity-daily.csv" download>CSV ↓</a></div>
+    <div class="arrows"><button id="view" disabled>…</button><a href="./activity-daily.csv?v=20260427" download>CSV ↓</a></div>
   </nav>
   <div id="board" role="slider" tabindex="0" aria-label="Commit date" aria-valuemin="0" aria-valuenow="0">
     <img id="chart" alt="Starfall Run" draggable="false" hidden>
@@ -65,8 +65,9 @@ const board=$('#board'), chart=$('#chart'), marker=$('#marker')
 const small=matchMedia('(max-width:640px)')
 const format=new Intl.DateTimeFormat(zh?'zh-CN':'en-US',{dateStyle:'medium',timeZone:'UTC'})
 document.documentElement.lang=zh?'zh-CN':'en'
-$('#hint').textContent=copy('Point to a day, tap it, or use the arrow keys. All dates are UTC.','悬停、点按或用方向键逐日查看。日期按 UTC 统计。')
-let data, index, layout, request=0
+$('#hint').textContent=copy('Hover or tap a day. Use ← → for days and ↑ ↓ for weeks. Dates are UTC.','悬停或点按查看。← → 逐日切换，↑ ↓ 逐周切换。日期按 UTC 统计。')
+const dayMs=86400000
+let data, index, request=0
 let urls=[], daily=location.hash==='#commits'
 function showView(){
   chart.src=urls[Number(daily)]
@@ -78,9 +79,17 @@ $('#view').onclick=()=>{
   history.replaceState(null,'',daily?'#commits':'#run')
   showView()
 }
-function countView(doc,series,wrap){
+// The first and last weeks may be partial. All interaction uses real-day
+// indices; only the mapping to the SVG includes empty weekday slots.
+function center(i,layout){
+  const {x0,y0,step,split,dy,offset}=layout
+  const slot=i+offset, week=Math.floor(slot/7)
+  return {x:x0+week%split*step,y:y0+(slot%7)*step+Math.floor(week/split)*dy}
+}
+function countView(doc,series){
   // Build the data view only from the measured series. Never infer counts from game art.
-  doc.querySelectorAll('.pickup,#game').forEach(e=>e.remove())
+  const {width,step,footer}=series.layout
+  doc.querySelectorAll('.pickup,#game,#progress').forEach(e=>e.remove())
   const group=doc.createElementNS('http://www.w3.org/2000/svg','g')
   doc.documentElement.appendChild(group)
   const add=(tag,attrs,content)=>{
@@ -91,25 +100,23 @@ function countView(doc,series,wrap){
   }
   series.counts.forEach((n,i)=>{
     if(!n)return
-    const col=Math.floor(i/7), panel=Number(wrap&&col>=27)
-    const x=layout.x0+(col-27*panel)*20, y=215+i%7*20+204*panel
+    const {x,y}=center(i,series.layout)
     const background=n>=22?'#ffbd5a':n>=12?'#bb9eff':n>=5?'#45eaba':'#62c8e2'
-    add('rect',{x:x-9,y:y-9,width:18,height:18,rx:3,fill:background})
-    add('text',{x,y:y+4,'text-anchor':'middle',style:'font:bold '+(n>99?9:12)+'px monospace;fill:#07152a'},n)
+    const size=step*.9, font=Math.min(.6*step,size/(.65*String(n).length))
+    add('rect',{x:x-size/2,y:y-size/2,width:size,height:size,rx:step*.15,fill:background})
+    add('text',{x,y:y+font/3,'text-anchor':'middle',style:'font:bold '+font+'px monospace;fill:#07152a'},n)
   })
-  add('text',{x:wrap?300:560,y:wrap?593:389,'text-anchor':'middle'},copy('Daily commits · UTC','每日提交 · UTC'))
+  add('text',{x:width/2,y:footer,'text-anchor':'middle'},copy('Daily commits · UTC','每日提交 · UTC'))
   return new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml'})
 }
 function select(i){
-  if(!data)return
+  if(!data||!Number.isInteger(i))return
   index=Math.max(0,Math.min(data.counts.length-1,i))
-  const {width,height,x0,wrap}=layout
-  const column=Math.floor(index/7), row=index%7
-  const panel=Number(wrap && column>=27)
-  const x=x0+(column-27*panel)*20, y=215+row*20+panel*204
-  marker.style.cssText='left:'+x*100/width+'%;top:'+y*100/height+'%;width:'+2000/width+'%;height:'+2000/height+'%'
+  const {width,height,step}=data.layout
+  const {x,y}=center(index,data.layout)
+  marker.style.cssText='left:'+x*100/width+'%;top:'+y*100/height+'%;width:'+step*100/width+'%;height:'+step*100/height+'%'
   marker.hidden=false
-  const day=new Date(Date.parse(data.first+'T00:00:00Z')+index*86400000)
+  const day=new Date(Date.parse(data.first+'T00:00:00Z')+index*dayMs)
   $('time').dateTime=day.toISOString().slice(0,10)
   $('time').textContent=format.format(day)
   const n=data.counts[index]
@@ -121,20 +128,27 @@ function select(i){
 }
 function point(e){
   if(!data)return
+  const {width,height,x0,y0,step,split,dy,offset}=data.layout
   const rect=board.getBoundingClientRect()
-  const x=(e.clientX-rect.left)*layout.width/rect.width
-  const y=(e.clientY-rect.top)*layout.height/rect.height
-  const panel=Number(layout.wrap && y>380)
-  const col=Math.round((x-layout.x0)/20), row=Math.round((y-215-panel*204)/20)
-  const i=(col+panel*27)*7+row
-  if(col<0||row<0||row>6||i>=data.counts.length||(layout.wrap&&col>=27))return
-  if(i!==index)select(i)
+  const x=(e.clientX-rect.left)*width/rect.width
+  const y=(e.clientY-rect.top)*height/rect.height
+  const col=Math.round((x-x0)/step)
+  if(col<0||col>=split)return
+  const panels=Math.ceil((data.counts.length+offset)/(7*split))
+  for(let panel=0;panel<panels;panel++){
+    const row=Math.round((y-y0-panel*dy)/step)
+    if(row<0||row>=7)continue
+    const i=(col+panel*split)*7+row-offset
+    if(i>=0&&i<data.counts.length&&i!==index)select(i)
+    return
+  }
 }
 board.onpointermove=e=>{if(e.pointerType==='mouse')point(e)}
 board.onclick=point
 board.onkeydown=e=>{
-  const move={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-400,End:400}[e.key]
-  if(move){e.preventDefault();select(index+move)}
+  if(!data)return
+  const target={ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index-7,ArrowDown:index+7,Home:0,End:data.counts.length-1}[e.key]
+  if(Number.isInteger(target)){e.preventDefault();select(target)}
 }
 $('#prev').onclick=()=>select(index-1)
 $('#next').onclick=()=>select(index+1)
@@ -142,27 +156,40 @@ async function load(){
   const id=++request,wrap=small.matches
   try{
     // The picture and its anonymous day totals always use the same revision.
-    const res=await fetch(wrap?'./activity-mobile.svg':'./activity.svg')
+    const filename=wrap?'./activity-mobile.svg':'./activity.svg'
+    const res=await fetch(filename+'?v=20260427',{cache:'no-cache'})
     if(!res.ok)throw Error()
     const image=await res.blob()
     const doc=new DOMParser().parseFromString(await image.text(),'image/svg+xml')
     const series=JSON.parse(doc.getElementById('series').textContent)
     if(id!==request)return
-    const width=wrap?600:1120, height=wrap?621:417
-    layout={width,height,x0:wrap?40:(width-(Math.ceil(series.counts.length/7)-1)*20)/2,wrap}
+    // Reject cached, pre-creation charts instead of guessing their geometry.
+    const {first,counts,layout}=series
+    const start=new Date(first+'T00:00:00Z')
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(first)||first<'2026-04-27'||start.toISOString().slice(0,10)!==first||
+       !Array.isArray(counts)||!counts.length||!counts.every(n=>Number.isSafeInteger(n)&&n>=0)||
+       !layout||layout.offset!==start.getUTCDay()||!Number.isInteger(layout.split)||layout.split<1||
+       ![layout.width,layout.height,layout.step].every(n=>Number.isFinite(n)&&n>0)||
+       ![layout.x0,layout.y0,layout.dy,layout.footer].every(Number.isFinite))throw Error()
+    const numbers=countView(doc,series)
+    const selected=$('time').dateTime
     data=series
+    board.style.aspectRatio=layout.width+' / '+layout.height
     board.hidden=false
     urls.forEach(url=>URL.revokeObjectURL(url))
-    urls=[URL.createObjectURL(image),URL.createObjectURL(countView(doc,data,wrap))]
+    urls=[URL.createObjectURL(image),URL.createObjectURL(numbers)]
     $('#view').disabled=false
     showView()
     chart.hidden=false
     board.classList.add('ready')
     board.setAttribute('aria-valuemax',data.counts.length-1)
-    select(index??data.counts.length-1)
+    select(selected?(Date.parse(selected)-start.getTime())/dayMs:counts.length-1)
   }catch{
     if(id!==request)return
+    data=null
     board.hidden=true
+    $('#view').disabled=$('#prev').disabled=$('#next').disabled=true
+    $('time').textContent=''
     $('strong').textContent=copy('Calendar unavailable. View the CSV above.','日历加载失败，可打开上方 CSV 查看。')
   }
 }

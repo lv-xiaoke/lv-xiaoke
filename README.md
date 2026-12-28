@@ -119,14 +119,14 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 </details>
 
 <p align="center">
-  <a href="https://lv-xiaoke.github.io/lv-xiaoke/activity.html"><picture>
+  <a href="https://lv-xiaoke.github.io/lv-xiaoke/activity.html?v=20260427"><picture>
     <source media="(max-width: 640px)" srcset="./docs/activity-mobile.svg">
     <img src="./docs/activity.svg" width="100%" alt="Starfall Run · A dragon collects gems. Open the calendar to explore daily commit totals.">
   </picture></a>
 </p>
 
 <p align="center">
-  <a href="https://lv-xiaoke.github.io/lv-xiaoke/activity.html#commits">Daily commits</a> · <a href="./docs/activity-daily.csv">CSV</a>
+  <a href="https://lv-xiaoke.github.io/lv-xiaoke/activity.html?v=20260427#commits">Daily commits</a> · <a href="./docs/activity-daily.csv">CSV</a>
 </p>
 
 <!-- Stack artwork uses Devicon v2.17.0 (https://github.com/devicons/devicon), MIT license in assets/DEVICON-LICENSE.txt. -->
