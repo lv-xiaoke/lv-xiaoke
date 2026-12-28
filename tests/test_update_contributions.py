@@ -44,13 +44,23 @@ class ContributionsTest(unittest.TestCase):
         self.assertIn("4 merged PRs", summary)
         self.assertIn("2 projects", summary)
         self.assertEqual(summary.count("<strong>Orca</strong>"), 1)
-        self.assertIn(">+1</a>", summary)
+        self.assertNotIn(">+", summary)
         for item in items:
+            self.assertIn(item["url"], summary)
             self.assertIn(item["url"], details)
         self.assertEqual(details.count("</details>"), 1)
         self.assertIn(r"A \| B \</details\> \[x\](url)", details)
         self.assertIn("1,234 stars", details)
         self.assertIn("2026-12-01", details)
+
+    def test_featured_pr_links_wrap_without_truncation(self):
+        items = [pr(number) for number in range(1, 10)]
+        summary = sync.render_public_merged(items).split("<details>")[0]
+        self.assertNotIn(">+", summary)
+        self.assertEqual([row.count("/pull/") for row in summary.split("<br>")], [4, 4, 1])
+        for item in items:
+            link = f'<a href="{item["url"]}">#{item["number"]}</a>'
+            self.assertEqual(summary.count(link), 1)
 
     @patch.object(sync.subprocess, "check_output")
     def test_pagination_rejects_partial_or_duplicate_results(self, gh):

@@ -119,10 +119,8 @@ def render_public_merged(items) -> str:
         label = LABELS.get(repo.lower(), name)
         project = f'<a href="https://github.com/{repo}">{avatar} <strong>{escape(label)}</strong></a>'
         prs = sorted(groups[repo], key=lambda pr: pr["number"], reverse=True)
-        links = " &nbsp; ".join(f'<a href="{pr["url"]}">#{pr["number"]}</a>' for pr in prs[:2])
-        if len(prs) > 2:
-            query = quote_plus(f"author:{USER} is:pr is:merged")
-            links += f' &nbsp; <a href="https://github.com/{repo}/pulls?q={query}">+{len(prs) - 2}</a>'
+        anchors = [f'<a href="{escape(pr["url"])}">#{pr["number"]}</a>' for pr in prs]
+        links = "<br>".join(" ".join(anchors[i:i + 4]) for i in range(0, len(anchors), 4))
         lines.append(f'<tr><td>{project}</td><td>{links}</td><td align="center">'
                      '<img src="./assets/merged.svg" width="16" alt="" align="absmiddle"> Merged</td></tr>')
 
