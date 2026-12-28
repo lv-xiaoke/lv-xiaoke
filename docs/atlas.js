@@ -40,7 +40,7 @@ const projects = [
     name:["Open Source","开源贡献"], category:["Contributions","社区协作"],
     about:["Explore merged pull requests, from browser and bot controls in Orca to shell completions in Kubernetes. Each entry links to the upstream discussion.",
       "从 Orca 的浏览器与机器人控制，到 Kubernetes 的命令行补全，查看已合并的贡献与上游仓库里的讨论过程。"],
-    stack:["Orca","Kubernetes","NoteGen"], url:"https://github.com/lv-xiaoke#user-content-open-source-contributions"
+    stack:["Orca","Kubernetes","NoteGen"], url:"https://github.com/lv-xiaoke#user-content-open-source"
   }
 ];
 const $ = key => document.querySelector(key);

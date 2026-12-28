@@ -12,13 +12,13 @@
   <a href="https://github.com/lv-xiaoke/code_platform"><picture><source media="(max-width: 640px)" srcset="./assets/codetop-mobile.webp"><img src="./assets/codetop.webp" width="45%" alt="CodeTop Local · 筛选高频面试题，在本地运行代码。"></picture></a>
   <a href="https://github.com/lv-xiaoke/lesson-video-studio"><picture><source media="(max-width: 640px)" srcset="./assets/studio-video-mobile.webp"><img src="./assets/studio-video.webp" width="53%" alt="知帧 · 编写讲稿、配音、预览和导出教学视频。"></picture></a><br>
   <a href="https://github.com/lv-xiaoke/zhiguang"><picture><source media="(max-width: 640px)" srcset="./assets/zhiguang-mobile.webp"><img src="./assets/zhiguang.webp" width="52%" alt="知光 · 知识社区、智能摘要与问答。"></picture></a>
-  <a href="#user-content-open-source-contributions"><picture><source media="(max-width: 640px)" srcset="./assets/opensource-mobile.webp"><img src="./assets/opensource.webp" width="46%" alt="Open Source · 查看已合并的开源贡献。"></picture></a>
+  <a href="#user-content-open-source"><picture><source media="(max-width: 640px)" srcset="./assets/opensource-mobile.webp"><img src="./assets/opensource.webp" width="46%" alt="Open Source · 查看已合并的开源贡献。"></picture></a>
 </p>
 
 <p align="center">
   <a href="https://lv-xiaoke.github.io/lv-xiaoke/"><strong>3D Atlas</strong></a> &nbsp; · &nbsp;
   <a href="https://github.com/lv-xiaoke?tab=repositories&amp;type=source">Projects</a> &nbsp; · &nbsp;
-  <a href="#user-content-open-source-contributions">PRs</a> &nbsp; · &nbsp;
+  <a href="#user-content-open-source">PRs</a> &nbsp; · &nbsp;
   <a href="#user-content-tech-stack">Stack</a>
 </p>
 
