@@ -14,7 +14,9 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets"
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "docs"
+SCENE = ROOT / "assets" / "starfall.webp"
 SNAPSHOT = Path(__file__).with_name("activity-snapshot.json")
 DAY = timedelta(days=1)
 PUBLIC_QUERY = """query($who:String!, $from:DateTime!, $to:DateTime!) {
@@ -194,7 +196,7 @@ def lettering():
 
 
 def scene(mobile):
-    image = b64encode((ASSETS / "starfall.webp").read_bytes()).decode("ascii")
+    image = b64encode(SCENE.read_bytes()).decode("ascii")
     width, height = (600, 621) if mobile else (1120, 417)
     left, top, sky_width, sky_height = (240, 0, 380, 146) if mobile else (455, -16, 665, 209)
     size, x = ("3.05 3.6", 26) if mobile else ("5", 34)

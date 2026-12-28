@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%2367ffe1' d='M0 9 4 4h12l4 5-10 10Z'/%3E%3C/svg%3E">
 <title>Starfall Run · Xiaoke Lv</title>
 <style>
 *{box-sizing:border-box}
@@ -40,7 +41,7 @@ aside{border-top:1px solid #263858;padding-top:17px;display:flex;flex-wrap:wrap;
 <body>
 <main>
   <nav><a href="https://github.com/lv-xiaoke">← Xiaoke Lv</a>
-    <a href="https://github.com/lv-xiaoke/lv-xiaoke/blob/main/assets/activity-daily.csv">CSV ↗</a>
+    <a href="./activity-daily.csv" download>CSV ↓</a>
   </nav>
   <div id="board" role="slider" tabindex="0" aria-label="Commit date" aria-valuemin="0" aria-valuenow="0">
     <img id="chart" alt="Starfall Run" draggable="false" hidden>
@@ -61,7 +62,6 @@ const zh=navigator.language.startsWith('zh')
 const copy=(en,cn)=>zh?cn:en
 const board=$('#board'), chart=$('#chart'), marker=$('#marker')
 const small=matchMedia('(max-width:640px)')
-const base='https://raw.githubusercontent.com/lv-xiaoke/lv-xiaoke/main/assets/'
 const format=new Intl.DateTimeFormat(zh?'zh-CN':'en-US',{dateStyle:'medium',timeZone:'UTC'})
 document.documentElement.lang=zh?'zh-CN':'en'
 $('#hint').textContent=copy('Point to a day, tap it, or use the arrow keys. All dates are UTC.','悬停、点按或用方向键逐日查看。日期按 UTC 统计。')
@@ -111,7 +111,7 @@ async function load(){
   const id=++request,wrap=small.matches
   try{
     // The picture and its anonymous day totals always use the same revision.
-    const res=await fetch(base+(wrap?'activity-mobile.svg':'activity.svg')+'?view=days')
+    const res=await fetch(wrap?'./activity-mobile.svg':'./activity.svg')
     if(!res.ok)throw Error()
     const image=await res.blob()
     const doc=new DOMParser().parseFromString(await image.text(),'image/svg+xml')

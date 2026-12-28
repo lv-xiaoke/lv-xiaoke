@@ -160,7 +160,6 @@ class ActivityTest(unittest.TestCase):
     def test_export_contains_only_recorded_daily_totals(self):
         with TemporaryDirectory() as scratch:
             path = Path(scratch)
-            (path / "starfall.webp").write_bytes((activity.ASSETS / "starfall.webp").read_bytes())
             with patch.object(activity, "ASSETS", path):
                 activity.publish(self.counts, {self.first: 14})
             with (path / "activity-daily.csv").open(encoding="utf-8") as file:
