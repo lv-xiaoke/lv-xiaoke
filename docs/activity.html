@@ -28,7 +28,8 @@ button{border:1px solid #344d77;background:#14264a;color:#eeffff;font-size:21px;
 button:disabled{opacity:.4;cursor:default}
 button:enabled:hover{background:#1e4061}
 aside{border-top:1px solid #263858;padding-top:17px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 25px;font-size:14px;color:#a9bde0}
-#explain{color:#c5b5ff}
+#view{width:auto;font:600 14px system-ui,sans-serif;padding:0 14px;color:#81f5d9}
+nav .arrows{gap:20px}
 @media(max-width:640px){
   main{padding:12px 14px}
   #board{aspect-ratio:600/621}
@@ -41,7 +42,7 @@ aside{border-top:1px solid #263858;padding-top:17px;display:flex;flex-wrap:wrap;
 <body>
 <main>
   <nav><a href="https://github.com/lv-xiaoke">← Xiaoke Lv</a>
-    <a href="./activity-daily.csv" download>CSV ↓</a>
+    <div class="arrows"><button id="view" disabled>…</button><a href="./activity-daily.csv" download>CSV ↓</a></div>
   </nav>
   <div id="board" role="slider" tabindex="0" aria-label="Commit date" aria-valuemin="0" aria-valuenow="0">
     <img id="chart" alt="Starfall Run" draggable="false" hidden>
@@ -54,7 +55,7 @@ aside{border-top:1px solid #263858;padding-top:17px;display:flex;flex-wrap:wrap;
       <button id="next" aria-label="Next day" disabled>→</button>
     </div>
   </section>
-  <aside><span id="hint"></span><span id="explain"></span></aside>
+  <aside id="hint"></aside>
 </main>
 <script>
 const $=selector=>document.querySelector(selector)
@@ -65,8 +66,40 @@ const small=matchMedia('(max-width:640px)')
 const format=new Intl.DateTimeFormat(zh?'zh-CN':'en-US',{dateStyle:'medium',timeZone:'UTC'})
 document.documentElement.lang=zh?'zh-CN':'en'
 $('#hint').textContent=copy('Point to a day, tap it, or use the arrow keys. All dates are UTC.','悬停、点按或用方向键逐日查看。日期按 UTC 统计。')
-$('#explain').textContent=copy('✦ Simulated stars follow a 14-day sample and never count as commits.','✦ 星星按 14 天的提交节奏模拟，不计入真实提交。')
 let data, index, layout, request=0
+let urls=[], daily=location.hash==='#commits'
+function showView(){
+  chart.src=urls[Number(daily)]
+  chart.alt=daily?copy('Daily commit calendar','每日提交日历'):'Starfall Run'
+  $('#view').textContent=daily?copy('Starfall Run','小龙动画'):copy('Daily commits','每日提交')
+}
+$('#view').onclick=()=>{
+  daily=!daily
+  history.replaceState(null,'',daily?'#commits':'#run')
+  showView()
+}
+function countView(doc,series,wrap){
+  // Build the data view only from the measured series. Never infer counts from game art.
+  doc.querySelectorAll('.pickup,#game').forEach(e=>e.remove())
+  const group=doc.createElementNS('http://www.w3.org/2000/svg','g')
+  doc.documentElement.appendChild(group)
+  const add=(tag,attrs,content)=>{
+    const el=doc.createElementNS(group.namespaceURI,tag)
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value)
+    if(content!=null)el.textContent=content
+    group.appendChild(el)
+  }
+  series.counts.forEach((n,i)=>{
+    if(!n)return
+    const col=Math.floor(i/7), panel=Number(wrap&&col>=27)
+    const x=layout.x0+(col-27*panel)*20, y=215+i%7*20+204*panel
+    const background=n>=22?'#ffbd5a':n>=12?'#bb9eff':n>=5?'#45eaba':'#62c8e2'
+    add('rect',{x:x-9,y:y-9,width:18,height:18,rx:3,fill:background})
+    add('text',{x,y:y+4,'text-anchor':'middle',style:'font:bold '+(n>99?9:12)+'px monospace;fill:#07152a'},n)
+  })
+  add('text',{x:wrap?300:560,y:wrap?593:389,'text-anchor':'middle'},copy('Daily commits · UTC','每日提交 · UTC'))
+  return new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml'})
+}
 function select(i){
   if(!data)return
   index=Math.max(0,Math.min(data.counts.length-1,i))
@@ -80,9 +113,7 @@ function select(i){
   $('time').dateTime=day.toISOString().slice(0,10)
   $('time').textContent=format.format(day)
   const n=data.counts[index]
-  const demo=data.stars.includes(index)
-  $('strong').textContent=demo?copy('Simulated star','模拟星星'):copy(n+(n===1?' commit':' commits'),n+' 次提交')
-  $('strong').style.color=demo?'#c5b5ff':''
+  $('strong').textContent=copy(n+(n===1?' commit':' commits'),n+' 次提交')
   board.setAttribute('aria-valuenow',index)
   board.setAttribute('aria-valuetext',$('time').textContent+' · '+$('strong').textContent)
   $('#prev').disabled=index===0
@@ -121,8 +152,10 @@ async function load(){
     layout={width,height,x0:wrap?40:(width-(Math.ceil(series.counts.length/7)-1)*20)/2,wrap}
     data=series
     board.hidden=false
-    if(chart.src.startsWith('blob:'))URL.revokeObjectURL(chart.src)
-    chart.src=URL.createObjectURL(image)
+    urls.forEach(url=>URL.revokeObjectURL(url))
+    urls=[URL.createObjectURL(image),URL.createObjectURL(countView(doc,data,wrap))]
+    $('#view').disabled=false
+    showView()
     chart.hidden=false
     board.classList.add('ready')
     board.setAttribute('aria-valuemax',data.counts.length-1)

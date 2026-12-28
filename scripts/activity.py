@@ -229,8 +229,6 @@ def scene(mobile):
 def symbols():
     """Reusable pixel sprites. The gem outline is legible without a glow."""
     parts = [
-        '<g id="model"><path fill="#b398ff" d="M-1 -7H1V-4H2V-2H4V-1H7V1H4V2H2V4H1V7H-1V4H-2V2H-4V1H-7V-1H-4V-2H-2V-4H-1Z"/>'
-        '<path fill="#f4e9ff" d="M-1 -3H1V-1H3V1H1V3H-1V1H-3V-1H-1Z"/></g>',
         '<path id="star" d="M-1.5 -7h3v4h2v1.5H7v3H3.5V3h-2v4h-3V3h-2V1.5H-7v-3h3.5V-3h2Z"/>',
         '<g id="tile"><rect x="-8" y="-8" width="16" height="16" rx="2" fill="#1d3154"/>'
         '<path d="M-6 -7H6" stroke="#2a4268"/><path d="M-6 7H6" stroke="#182a4a"/></g>',
@@ -363,30 +361,29 @@ def runner(path, pickups, x0, mobile):
     return "\n".join(styles), dragon + "".join(bursts)
 
 
-def footer(width, active, mobile):
+def footer(width, gems, mobile):
     y = 587 if mobile else 383
-    start, end = (215 if active < 100 else 231), width - 250
+    start, end = (215 if gems < 100 else 231), width - 250
     length = end - start
     ticks = "".join(f"M{i} -7v14" for i in range(16, length, 16))
     digits = "".join(f'<text x="0" y="{n*28+7}" text-anchor="end">{n:02}</text>'
-                     for n in range(active+1))
-    label = "DAY" if active == 1 else "DAYS"
-    legend = "".join(f'<use x="{i*22}" xlink:href="#{("gem"+str(i)) if i else "tile"}"/>'
-                     for i in range(5))
+                     for n in range(gems+1))
+    label = "GEM" if gems == 1 else "GEMS"
+    legend = "".join(f'<use x="{i*22}" xlink:href="#gem{i}"/>' for i in range(1,5))
     return (
         f'<g transform="translate(0 {y})">'
         f'<path stroke="#23375c" stroke-width="1.5" d="M28 -29H{width-28}"/>'
         '<use xlink:href="#gem4" transform="translate(43 0) scale(1.2)"/>'
         '<g transform="translate(100 0)" clip-path="url(#digit)">'
-        f'<g class="score" transform="translate(0 {-active*28})">{digits}</g></g>'
-        f'<text x="108" y="6" style="font-size:17px">/ {active} {label}</text>'
+        f'<g class="score" transform="translate(0 {-gems*28})">{digits}</g></g>'
+        f'<text x="108" y="6" style="font-size:17px">/ {gems} {label}</text>'
         f'<g transform="translate({start} 0)">'
         f'<rect y="-6" width="{length}" height="12" rx="2" fill="#26395f"/>'
         f'<rect class="charge" y="-6" width="{length}" height="12" rx="2" '
-        f'transform="scale({int(bool(active))} 1)" fill="url(#energy)"/>'
+        f'transform="scale({int(bool(gems))} 1)" fill="url(#energy)"/>'
         f'<path d="{ticks}" fill="none" stroke="#101c38" stroke-width="2"/></g>'
-        f'<g transform="translate({width-173} 0)"><text x="-19" y="6" text-anchor="end">Less</text>'
-        f'{legend}<text x="106" y="6">More</text></g></g>'
+        f'<g transform="translate({width-173} 0)"><text x="2" y="6" text-anchor="end">Common</text>'
+        f'{legend}<text x="106" y="6">Rare</text></g></g>'
     )
 
 
@@ -400,24 +397,22 @@ def render(counts, estimates, mobile=False):
     if any(d not in counts or counts[d] or n <= 0 for d, n in estimates.items()):
         raise ValueError("Simulation must never overlap recorded activity")
     columns = (len(days) + 6) // 7
-    levels = [intensity(counts[d]) for d in days]
+    active = sum(n > 0 for n in counts.values())
+    levels = [intensity(counts[d] or estimates.get(d, 0)) for d in days]
     width, height = (600, 621) if mobile else (1120, 417)
     x0 = 40 if mobile else (width - (columns-1) * STEP) // 2
     route, hits = itinerary(levels)
     styles, dragon = runner(route, hits, x0, mobile)
     label = f"{total:,} commit{'s' if total != 1 else ''}"
     # The day inspector reads only this minimal, anonymous series from its image.
-    series = json.dumps({"first": str(days[0]), "counts": [counts[d] for d in days],
-                         "stars": [i for i, d in enumerate(days) if d in estimates]})
+    series = json.dumps({"first": str(days[0]), "counts": [counts[d] for d in days]})
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
         f'<title id="title">lv-xiaoke · Starfall Run · {label} in the last year</title>',
         f'<metadata id="series">{series}</metadata>',
         f'<desc id="desc">Combined commit calendar from {days[0]} to {days[-1]}. '
-        f'{len(hits)} active days. Each crystal marks one active day. '
-        'Star markers simulate the period before available records using a 14-day sample. '
-        'They never count toward commits or active days.</desc>',
+        f'{active} active days. The dragon collects {len(hits)} gems in Starfall Run.</desc>',
         '<defs>', GRADIENTS, symbols(),
         f'<clipPath id="card"><rect width="{width}" height="{height}" rx="18"/></clipPath>',
         '<clipPath id="digit"><rect x="-42" y="-14" width="44" height="28"/></clipPath>',
@@ -427,16 +422,13 @@ def render(counts, estimates, mobile=False):
         '<style>', STYLE, '.score text{font-size:21px;font-weight:700;fill:#ffde87}', styles, '</style>',
         '<g clip-path="url(#card)">', scene(mobile),
     ]
-    x = 26 if mobile else 34
+    days_label = f"{active} active day{'s' if active != 1 else ''}"
     if mobile:
-        parts += [f'<text x="26" y="104" style="font-size:20px;font-weight:bold;fill:white">{label}</text>',
-                  '<text x="26" y="126" style="font-size:16px">in the last year</text>']
+        parts += [f'<text x="26" y="108" style="font-size:20px;font-weight:bold;fill:white">{label}</text>',
+                  f'<text x="26" y="133" style="font-size:17px;fill:#92e8e3">{days_label}</text>']
     else:
-        parts.append(f'<text x="34" y="121" style="font-size:20px;fill:white">{label} in the last year</text>')
-    if estimates:
-        hint = "Simulated pace" if mobile else "Simulated days · 14-day pace"
-        parts.append(f'<use xlink:href="#model" x="{x+7}" y="148"/>'
-                     f'<text x="{x+24}" y="154" style="fill:#c5b5ff;font-size:16px">{hint}</text>')
+        parts += [f'<text x="34" y="119" style="font-size:20px;fill:white">{label} in the last year</text>',
+                  f'<text x="34" y="146" style="font-size:17px;fill:#92e8e3">{days_label}</text>']
 
     for i, (day, level) in enumerate(zip(days, levels)):
         col, row = divmod(i, 7)
@@ -449,14 +441,9 @@ def render(counts, estimates, mobile=False):
             parts.append(f'<text x="{mx}" y="{my}">{MONTHS[day.month-1]}</text>')
         parts.append(f'<use xlink:href="#tile" x="{x}" y="{y + row*STEP}"/>')
         if level:
-            parts.append(f'<use xlink:href="#gem{level}" x="{x}" y="{y + row*STEP}">'
-                         f'<title>{day} · {counts[day]} commits</title></use>')
-        elif day in estimates:
-            style = f'opacity:{0.40 + .145 * intensity(estimates[day]):.3f}'
-            parts.append(f'<use xlink:href="#model" x="{x}" y="{y + row*STEP}" style="{style}">'
-                         f'<title>{day} · simulated, excluded from totals</title></use>')
+            parts.append(f'<use class="pickup" xlink:href="#gem{level}" x="{x}" y="{y + row*STEP}"/>')
     parts.extend([
-        dragon, footer(width, len(hits), mobile), '</g>',
+        '<g id="game">', dragon, footer(width, len(hits), mobile), '</g></g>',
         f'<rect x="1" y="1" width="{width-2}" height="{height-2}" rx="17" fill="none" stroke="#2d4674" stroke-width="1.5"/>',
         '</svg>\n'
     ])

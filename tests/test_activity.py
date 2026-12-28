@@ -116,12 +116,14 @@ class ActivityTest(unittest.TestCase):
             series = json.loads(ElementTree.fromstring(svg).find(".//{*}metadata").text)
             self.assertEqual(series["first"], str(self.first))
             self.assertEqual(series["counts"], [counts[d] for d in sorted(counts)])
-            self.assertCountEqual(series["stars"], [(d - self.first).days for d in stars])
-            self.assertIn("Simulated", svg)
+            self.assertEqual(set(series), {"first", "counts"})
+            self.assertNotIn("Simulated", svg)
+            self.assertNotIn("#model", svg)
             self.assertIn(f"{sum(sample)+2} commits in the last year", svg)
             self.assertIn("11 active days", svg)
-            self.assertEqual(svg.count('class="spark"'), 11)
-            self.assertEqual(svg.count("simulated, excluded from totals"), len(stars))
+            self.assertEqual(svg.count('class="spark"'), 11 + len(stars))
+            self.assertEqual(svg.count('class="pickup"'), 11 + len(stars))
+            self.assertIn(f"/ {11 + len(stars)} GEMS", svg)
 
     def test_snapshot_does_not_double_count_last_day_or_future_commits(self):
         data = {"through": str(self.today), "public_on_last_day": 4,
