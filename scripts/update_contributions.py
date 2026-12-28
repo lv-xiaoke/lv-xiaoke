@@ -5,14 +5,28 @@ Usage:
   python3 scripts/update_contributions.py --todo   # Print personal PR follow-up board to stdout only
 """
 import argparse
+from html import escape
 import json
+import re
 import subprocess
 from pathlib import Path
+from urllib.parse import quote_plus
 
 USER = "lv-xiaoke"
 README = Path(__file__).resolve().parents[1] / "README.md"
 START = "<!-- contributions:start -->"
 END = "<!-- contributions:end -->"
+SEARCH = f"author:{USER} is:pr is:public -user:{USER}"
+MERGED_SEARCH = f"{SEARCH} is:merged"
+FEATURED = ("stablyai/orca", "kubernetes/kubernetes", "farion1231/cc-switch", "rohitg00/agentmemory")
+LABELS = {
+    "stablyai/orca": "Orca",
+    "kubernetes/kubernetes": "Kubernetes",
+    "farion1231/cc-switch": "CC Switch",
+    "rohitg00/agentmemory": "AgentMemory",
+    "codexu/note-gen": "NoteGen",
+    "gibbok/typescript-book": "TypeScript Book",
+}
 QUERY = """
 query($q: String!, $cursor: String) {
   search(query: $q, type: ISSUE, first: 100, after: $cursor) {
@@ -31,8 +45,7 @@ query($q: String!, $cursor: String) {
 """
 
 
-def fetch():
-    query = f"author:{USER} is:pr is:public -user:{USER}"
+def fetch(query=SEARCH):
     args = ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"q={query}"]
     items, cursor = [], None
     while True:
@@ -43,10 +56,13 @@ def fetch():
         data = result["data"]["search"]
         items.extend(data["nodes"])
         if not data["pageInfo"]["hasNextPage"]:
-            if len(items) != data["issueCount"]:
+            if len(items) != data["issueCount"] or len({i["url"] for i in items}) != len(items):
                 raise RuntimeError("Missing search results. Keeping the previous table.")
             return items
-        cursor = data["pageInfo"]["endCursor"]
+        next_cursor = data["pageInfo"]["endCursor"]
+        if not next_cursor or next_cursor == cursor:
+            raise RuntimeError("Search pagination stalled. Keeping the previous table.")
+        cursor = next_cursor
 
 
 def filter_external(items):
@@ -58,7 +74,7 @@ def filter_external(items):
         owner = name_with_owner.split("/", 1)[0] if "/" in name_with_owner else ""
         if (
             repo.get("visibility") == "PUBLIC"
-            and owner.lower() != USER.lower()
+            and owner and owner.lower() != USER.lower()
             and author.get("login", "").lower() == USER.lower()
         ):
             external.append(item)
@@ -66,7 +82,12 @@ def filter_external(items):
 
 
 def escape_cell(text: str) -> str:
-    return text.replace("|", "\\|").strip()
+    # Treat PR titles as plain text, even when they contain HTML or Markdown.
+    return re.sub(r"([\\|*&<>_~\x60\[\]!])", r"\\\1", " ".join(text.splitlines()).strip())
+
+
+def pr_link(item):
+    return f"[#{item['number']}]({item['url']})"
 
 
 def render_public_merged(items) -> str:
@@ -75,26 +96,43 @@ def render_public_merged(items) -> str:
     if not merged:
         raise RuntimeError("No merged external contributions found. Keeping the previous table.")
 
-    merged.sort(
-        key=lambda item: (
-            -item["repository"]["stargazerCount"],
-            item["repository"]["nameWithOwner"].lower(),
-            -item["number"],
-        )
-    )
-
+    # Anchor the overview to four projects; retain every merge in the full list.
+    groups = {}
+    for item in sorted(merged, key=lambda pr: (pr["mergedAt"], pr["number"]), reverse=True):
+        groups.setdefault(item["repository"]["nameWithOwner"], []).append(item)
+    priority = {name: rank for rank, name in enumerate(FEATURED)}
+    projects = sorted(groups, key=lambda name: priority.get(name.lower(), len(priority)))
+    search_url = "https://github.com/search?type=pullrequests&q=" + quote_plus(MERGED_SEARCH)
+    pr_label = "merged PR" if len(merged) == 1 else "merged PRs"
+    project_label = "project" if len(groups) == 1 else "projects"
     lines = [
-        "| Project | Stars | Pull Request | Merged |",
-        "| :--- | ---: | :--- | :--- |",
+        f"**[{len(merged)} {pr_label}]({search_url})** · **{len(groups)} {project_label}**",
+        "",
+        "<table>",
+        '<thead><tr><th align="left" width="280">Project</th>'
+        '<th align="left" width="410">PRs</th><th width="180">Status</th></tr></thead>',
+        "<tbody>",
     ]
-    for item in merged:
-        repo = item["repository"]["nameWithOwner"]
-        stars = f"{item['repository']['stargazerCount']:,}"
-        title = escape_cell(item["title"])
-        merged_month = item["mergedAt"][:7]
-        lines.append(
-            f"| [{repo}](https://github.com/{repo}) | {stars} | [#{item['number']}]({item['url']}) {title} | {merged_month} |"
-        )
+    for repo in projects[:4]:
+        owner, name = repo.split("/", 1)
+        avatar = f'<img src="https://github.com/{owner}.png?size=40" width="20" alt="" align="absmiddle">'
+        label = LABELS.get(repo.lower(), name)
+        project = f'<a href="https://github.com/{repo}">{avatar} <strong>{escape(label)}</strong></a>'
+        prs = sorted(groups[repo], key=lambda pr: pr["number"], reverse=True)
+        links = " &nbsp; ".join(f'<a href="{pr["url"]}">#{pr["number"]}</a>' for pr in prs[:2])
+        if len(prs) > 2:
+            query = quote_plus(f"author:{USER} is:pr is:merged")
+            links += f' &nbsp; <a href="https://github.com/{repo}/pulls?q={query}">+{len(prs) - 2}</a>'
+        lines.append(f'<tr><td>{project}</td><td>{links}</td><td align="center">'
+                     '<img src="./assets/merged.svg" width="16" alt="" align="absmiddle"> Merged</td></tr>')
+
+    lines += ["</tbody></table>", "", "<details>", "<summary>View all contributions</summary>"]
+    for repo in projects:
+        stars = groups[repo][0]["repository"]["stargazerCount"]
+        lines += ["", f"**[{repo}](https://github.com/{repo})** · {stars:,} stars", ""]
+        for pr in groups[repo]:
+            lines.append(f"- {pr_link(pr)} {escape_cell(pr['title'])} · {pr['mergedAt'][:10]}")
+    lines += ["", "</details>"]
     return "\n".join(lines)
 
 
@@ -161,7 +199,7 @@ def main():
     )
     args = parser.parse_args()
 
-    items = fetch()
+    items = fetch(SEARCH if args.todo else MERGED_SEARCH)
     if args.todo:
         print(render_private_todo(items))
         return
