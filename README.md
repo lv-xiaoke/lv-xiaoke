@@ -119,7 +119,10 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 </details>
 
 <p align="center">
-  <img src="./assets/activity.svg" width="100%" alt="Public GitHub activity for lv-xiaoke over the last year, refreshed daily.">
+  <picture>
+    <source media="(max-width: 640px)" srcset="./assets/activity-mobile.svg">
+    <img src="./assets/activity.svg" width="100%" alt="GitHub activity · Starfall Run. A pixel dragon collects a crystal for each day lv-xiaoke contributed in the last year. Updated daily.">
+  </picture>
 </p>
 
 <!-- Stack artwork uses Devicon v2.17.0 (https://github.com/devicons/devicon), MIT license in assets/DEVICON-LICENSE.txt. -->
