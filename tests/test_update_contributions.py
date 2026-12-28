@@ -3,6 +3,7 @@ import re
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
 
 from scripts import update_contributions as sync
@@ -28,6 +29,26 @@ def page(item, cursor=None):
 
 
 class ContributionsTest(unittest.TestCase):
+    def test_upstream_cards_link_to_authors_merged_prs(self):
+        # Cards stay outside the block replaced by the scheduled sync.
+        header = sync.README.read_text(encoding="utf-8").split(sync.START)[0]
+        cards = re.findall(r'<a href="(https://github.com/[^"]+/pulls\?[^"]+)"[^>]*>(.*?)</a>',
+                           header, re.DOTALL)
+        self.assertEqual(len(cards), 6)
+        self.assertEqual(len({urlsplit(url).path for url, _ in cards}), 6)
+        for url, picture in cards:
+            target = urlsplit(url)
+            repo = target.path.removesuffix("/pulls").lstrip("/").lower()
+            label, icon, _ = sync.PROJECTS[repo]
+            with self.subTest(repo=repo):
+                self.assertEqual(parse_qs(target.query),
+                                 {"q": [f"is:pr is:merged author:{sync.USER}"]})
+                for attr, suffix in [("src", ""), ("srcset", "-mobile")]:
+                    path = f"./assets/upstream/{icon}{suffix}.svg"
+                    self.assertIn(f'{attr}="{path}"', picture)
+                    root = ElementTree.parse(sync.README.parent / path).getroot()
+                    self.assertIn(label, root.findtext("{*}title"))
+
     def test_only_public_external_merges_by_user(self):
         items = [pr(1), pr(2, mergedAt=None), pr(3, f"{sync.USER.upper()}/mine"),
                  pr(4, author={"login": "someone-else"}), pr(5)]
