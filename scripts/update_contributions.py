@@ -148,7 +148,7 @@ def render_public_merged(items) -> str:
         raise RuntimeError("No merged external contributions found. Keeping the previous table.")
 
     groups = {}
-    for item in sorted(merged, key=lambda pr: pr["number"], reverse=True):
+    for item in sorted(merged, key=lambda pr: (pr["mergedAt"], pr["number"]), reverse=True):
         groups.setdefault(item["repository"]["nameWithOwner"], []).append(item)
     projects = sorted(groups, key=lambda name: (
         -groups[name][0]["repository"]["stargazerCount"], name.lower()
