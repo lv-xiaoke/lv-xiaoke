@@ -119,10 +119,14 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 </details>
 
 <p align="center">
-  <picture>
+  <a href="https://lv-xiaoke.github.io/lv-xiaoke/activity.html"><picture>
     <source media="(max-width: 640px)" srcset="./assets/activity-mobile.svg">
-    <img src="./assets/activity.svg" width="100%" alt="GitHub activity · Starfall Run. A pixel dragon collects a crystal for each day lv-xiaoke contributed in the last year. Updated daily.">
-  </picture>
+    <img src="./assets/activity.svg" width="100%" alt="Starfall Run · Explore daily commit totals. Crystals mark recorded days. Stars are simulated and excluded from totals.">
+  </picture></a>
+</p>
+
+<p align="center">
+  <a href="https://lv-xiaoke.github.io/lv-xiaoke/activity.html">Explore daily commits</a> · <a href="./assets/activity-daily.csv">CSV</a> · Stars are simulated and excluded from totals.
 </p>
 
 <!-- Stack artwork uses Devicon v2.17.0 (https://github.com/devicons/devicon), MIT license in assets/DEVICON-LICENSE.txt. -->

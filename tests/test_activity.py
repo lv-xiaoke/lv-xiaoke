@@ -1,15 +1,16 @@
-"""Run from repository root with python -m unittest discover -s tests."""
+"""Run from the repository root with python -m unittest discover -s tests."""
 
+import csv
+import json
 import unittest
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from xml.etree import ElementTree
 
 from scripts import activity
-from scripts.activity import Calendar, itinerary, render
-
+from scripts.activity import DAY, itinerary, read_counts, render, simulation
 
 HREF = "{http://www.w3.org/1999/xlink}href"
 
@@ -17,21 +18,17 @@ HREF = "{http://www.w3.org/1999/xlink}href"
 class ActivityTest(unittest.TestCase):
     def setUp(self):
         self.first = date(2025, 12, 28)
-        self.today = self.first + timedelta(days=365)
-        self.calendar = Calendar()
-        self.calendar.feed('<h2 id="js-contribution-activity-description">'
-                           '1,234 contributions in the last year</h2>')
-        for i in reversed(range(366)):
-            day = self.first + timedelta(days=i)
-            self.calendar.feed(f'<td data-date="{day}" data-level="{i % 5}"></td>')
-        self.calendar.close()
+        self.today = self.first + 365 * DAY
+        self.counts = {self.first + i * DAY: (0, 1, 6, 14, 26)[i % 5]
+                       for i in reversed(range(366))}
 
     def test_order_and_accessibility(self):
-        svg = render(self.calendar, self.today)
+        svg = render(self.counts, {})
         root = ElementTree.fromstring(svg)
-        self.assertIn("1,234 contributions", svg)
+        self.assertIn("3,431 commits", svg)
         self.assertIn("from 2025-12-28 to 2026-12-28", svg)
         self.assertIn("prefers-reduced-motion", svg)
+        self.assertNotIn("@keyframes take", svg)
         self.assertEqual(root.get("viewBox"), "0 0 1120 417")
         self.assertIn("292 active days", svg)
         ids = {e.get("id") for e in root.iter() if e.get("id")}
@@ -41,7 +38,7 @@ class ActivityTest(unittest.TestCase):
 
     def test_both_sizes_map_every_real_day_once(self):
         for mobile in (True, False):
-            root = ElementTree.fromstring(render(self.calendar, self.today, mobile))
+            root = ElementTree.fromstring(render(self.counts, {}, mobile))
             tiles, gems = [], {}
             for use in root.findall(".//{*}use[@y]"):
                 pos = (int(use.get("x")), int(use.get("y")))
@@ -75,40 +72,99 @@ class ActivityTest(unittest.TestCase):
                 self.assertEqual(max(nx-x, abs(ny-y)), 1)
 
     def test_empty_full_and_leap_calendars(self):
-        for length, active in ((365, 0), (371, 1), (372, 372), (373, 373)):
-            days = [self.first + timedelta(days=i) for i in range(length)]
-            self.calendar.heading = f"{active} contributions"
-            self.calendar.days = {day: int(i < active) for i, day in enumerate(days)}
+        for length, active in ((365, 0), (366, 1), (370, 370), (371, 371)):
+            counts = {self.first + i * DAY: int(i < active) for i in range(length)}
             for mobile in (True, False):
-                svg = render(self.calendar, days[-1], mobile)
+                svg = render(counts, {}, mobile)
                 ElementTree.fromstring(svg)
                 self.assertEqual(svg.count('class="spark"'), active)
                 self.assertNotIn("nan%", svg)
                 self.assertLess(len(svg.encode()), 1_000_000)
 
-    def test_failed_mobile_render_preserves_both_published_files(self):
+    def test_failed_mobile_render_preserves_all_published_files(self):
         with TemporaryDirectory() as scratch, patch.object(activity, "ASSETS", Path(scratch)):
-            files = [Path(scratch) / name for name in ("activity.svg", "activity-mobile.svg")]
+            files = [Path(scratch) / name for name in ("activity.svg", "activity-mobile.svg", "activity-daily.csv")]
             for f in files:
                 f.write_text("original", encoding="utf-8")
             with patch.object(activity, "render", side_effect=["<svg/>", "malformed"]):
                 with self.assertRaises(ElementTree.ParseError):
-                    activity.publish(self.calendar, self.today)
-            self.assertEqual([f.read_text(encoding="utf-8") for f in files], ["original"] * 2)
+                    activity.publish(self.counts, {})
+            self.assertEqual([f.read_text(encoding="utf-8") for f in files], ["original"] * 3)
 
-    def test_gaps_and_stale_data_rejected(self):
+    def test_reject_invalid_or_overlapping_records(self):
         with self.assertRaises(ValueError):
-            render(self.calendar, self.today + timedelta(days=3))
-        del self.calendar.days[self.first + timedelta(days=45)]
+            render(self.counts, {self.first + DAY: 1})
         with self.assertRaises(ValueError):
-            render(self.calendar, self.today)
+            render({**self.counts, self.first: -1}, {})
+        del self.counts[self.first + 50 * DAY]
+        with self.assertRaises(ValueError):
+            render(self.counts, {})
 
-    def test_bad_cell_rejected(self):
-        for day, level in ((self.first, 0), (self.today + timedelta(days=1), 5)):
+    def test_simulation_uses_complete_fortnights_without_replacing_real_dates(self):
+        sample = [0, 10, 2, 0, 3, 2, 1, 0, 11, 3, 7, 0, 2, 3]
+        earliest = self.first + 28 * DAY
+        archived = {self.today - i * DAY: n for i,n in enumerate(sample)}
+        archived[earliest] = 2
+        stars = simulation(archived, self.today, self.first)
+        self.assertTrue(all(d < earliest for d in stars))
+        self.assertEqual(stars, simulation(archived, self.today, self.first))
+        for start in (self.first, self.first + 14 * DAY):
+            self.assertCountEqual([stars.get(start + i * DAY, 0) for i in range(14)], sample)
+        counts = {day: archived.get(day, 0) for day in self.counts}
+        for mobile in (True, False):
+            svg = render(counts, stars, mobile)
+            series = json.loads(ElementTree.fromstring(svg).find(".//{*}metadata").text)
+            self.assertEqual(series["first"], str(self.first))
+            self.assertEqual(series["counts"], [counts[d] for d in sorted(counts)])
+            self.assertCountEqual(series["stars"], [(d - self.first).days for d in stars])
+            self.assertIn("Simulated", svg)
+            self.assertIn(f"{sum(sample)+2} commits in the last year", svg)
+            self.assertIn("11 active days", svg)
+            self.assertEqual(svg.count('class="spark"'), 11)
+            self.assertEqual(svg.count("simulated, excluded from totals"), len(stars))
+
+    def test_snapshot_does_not_double_count_last_day_or_future_commits(self):
+        data = {"through": str(self.today), "public_on_last_day": 4,
+                "daily": {str(self.today): 12, str(self.today - DAY): 3}}
+        with TemporaryDirectory() as tmp, patch.object(activity,"public_commits") as commits:
+            path = Path(tmp) / "sample.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            commits.return_value = {self.today: 6, self.today + DAY: 5}
+            counts, _ = read_counts(self.today + DAY, path)
+            self.assertEqual(sum(counts.values()), 22)
+            self.assertEqual(counts[self.today], 14)
+            commits.return_value = {}
+            later, stars = read_counts(self.today + 380 * DAY, path)
+            self.assertEqual(sum(later.values()), 0)
+            self.assertFalse(stars)
+
+    def test_api_filtering_and_incomplete_response(self):
+        def repo(private, more=False):
+            return {"repository": {"isPrivate": private},
+                    "contributions": {"nodes": [{"occurredAt": str(self.today), "commitCount": 2}],
+                                      "pageInfo": {"hasNextPage": more}}}
+        rows = [repo(False), repo(True), repo(False)]
+        def payload():
+            return json.dumps({"data":{"user":{"contributionsCollection":{"commitContributionsByRepository": rows}}}})
+        with patch.object(activity.subprocess, "run") as run:
+            run.return_value.stdout = payload()
+            self.assertEqual(activity.public_commits(self.today,self.today), {self.today: 4})
+            rows.append(repo(False, True))
+            run.return_value.stdout = payload()
             with self.assertRaises(ValueError):
-                self.calendar.feed(f'<td data-date="{day}" data-level="{level}"></td>')
+                activity.public_commits(self.today,self.today)
+            run.return_value.stdout = '{"errors":[{}]}'
+            with self.assertRaises(ValueError):
+                activity.public_commits(self.today,self.today)
 
-    def test_count_disagreement_rejected(self):
-        self.calendar.heading = "0 contributions in the last year"
-        with self.assertRaises(ValueError):
-            render(self.calendar, self.today)
+    def test_export_contains_only_recorded_daily_totals(self):
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch)
+            (path / "starfall.webp").write_bytes((activity.ASSETS / "starfall.webp").read_bytes())
+            with patch.object(activity, "ASSETS", path):
+                activity.publish(self.counts, {self.first: 14})
+            with (path / "activity-daily.csv").open(encoding="utf-8") as file:
+                reader = csv.DictReader(file)
+                self.assertEqual(reader.fieldnames, ["date", "commits"])
+                self.assertEqual({date.fromisoformat(r["date"]): int(r["commits"]) for r in reader},
+                                 self.counts)

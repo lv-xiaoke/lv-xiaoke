@@ -1,20 +1,37 @@
-"""Render the public GitHub calendar. Run with python scripts/activity.py."""
+"""Render a year of combined commit totals without publishing repository data."""
 
+import csv
+import json
 import math
 import re
+import subprocess
 from base64 import b64encode
-from datetime import date, datetime, timezone
-from html.parser import HTMLParser
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from random import Random
 from tempfile import TemporaryDirectory
-from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
 
-SOURCE = "https://github.com/users/lv-xiaoke/contributions"
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+SNAPSHOT = Path(__file__).with_name("activity-snapshot.json")
+DAY = timedelta(days=1)
+PUBLIC_QUERY = """query($who:String!, $from:DateTime!, $to:DateTime!) {
+  user(login:$who) {
+    contributionsCollection(from:$from, to:$to) {
+      commitContributionsByRepository(maxRepositories:100) {
+        repository { isPrivate }
+        contributions(first:100) {
+          pageInfo { hasNextPage }
+          nodes { occurredAt commitCount }
+        }
+      }
+    }
+  }
+}"""
 GEMS = [
-    ("#0a677f", "#34b8cc", "#86f3fc"),
+    ("#0b7e9b", "#42cae0", "#bcfaff"),
     ("#108977", "#1de9bd", "#aeffe0"),
     ("#7847d4", "#ae79ff", "#f0dcff"),
     ("#e57430", "#ffb540", "#fff7ae"),
@@ -23,48 +40,84 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 STEP = 20
 
 
-class Calendar(HTMLParser):
-    """GitHub serves days in weekday order. Keep dates, never server markup."""
+def public_commits(start, end):
+    """Query only public commit contributions. Never publish API responses."""
+    result = subprocess.run([
+        "gh", "api", "graphql", "-f", "query=" + PUBLIC_QUERY,
+        "-f", "who=lv-xiaoke", "-f", f"from={start}T00:00:00Z", "-f", f"to={end}T23:59:59Z",
+    ], capture_output=True, check=True)
+    payload = json.loads(result.stdout)
+    if payload.get("errors"):
+        raise ValueError("GitHub returned a partial response")
+    repos = payload["data"]["user"]["contributionsCollection"]["commitContributionsByRepository"]
+    if len(repos) >= 100:
+        raise ValueError("Too many repositories. Shorten the requested interval.")
+    counts = Counter()
+    for repo in repos:
+        if repo["repository"]["isPrivate"]:
+            continue
+        contributions = repo["contributions"]
+        if contributions["pageInfo"]["hasNextPage"]:
+            raise ValueError("Incomplete commit history")
+        for entry in contributions["nodes"]:
+            day = date.fromisoformat(entry["occurredAt"][:10])
+            count = entry["commitCount"]
+            if not start <= day <= end or type(count) is not int or count < 0:
+                raise ValueError("Invalid commit record")
+            counts[day] += count
+    return counts
 
-    def __init__(self):
-        super().__init__()
-        self.days = {}
-        self.heading = ""
-        self.in_heading = False
 
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "h2" and attrs.get("id") == "js-contribution-activity-description":
-            self.in_heading = True
-        if tag == "td" and "data-date" in attrs:
-            day = date.fromisoformat(attrs["data-date"])
-            level = int(attrs.get("data-level", "-1"))
-            if day in self.days or not 0 <= level <= len(GEMS):
-                raise ValueError(f"Invalid contribution cell for {day}")
-            self.days[day] = level
+def read_counts(today, source=SNAPSHOT):
+    """Use a pooled daily baseline, then refresh new public commits in UTC.
 
-    def handle_data(self, data):
-        if self.in_heading:
-            self.heading += data
+    Each baseline date is already aggregated across accounts and repositories.
+    The last day is partial, so only add the change in that day's public count.
+    """
+    data = json.loads(source.read_text(encoding="utf-8"))
+    cutoff = date.fromisoformat(data["through"])
+    baseline = {date.fromisoformat(day): n for day, n in data["daily"].items()}
+    known_public = data["public_on_last_day"]
+    if (cutoff > today or max(baseline) > cutoff
+            or any(type(n) is not int or n < 0 for n in baseline.values())
+            or not 0 <= known_public <= baseline.get(cutoff, 0)):
+        raise ValueError("Invalid daily snapshot")
+    first = today - 364 * DAY
+    first -= ((first.weekday() + 1) % 7) * DAY
+    counts = {first + i * DAY: baseline.get(first + i * DAY, 0)
+              for i in range((today - first).days + 1)}
+    start = max(first, cutoff)
+    while start <= today:
+        end = min(today, start + 89 * DAY)
+        for day, n in public_commits(start, end).items():
+            counts[day] += max(0, n - known_public) if day == cutoff else n
+        start = end + DAY
+    return counts, simulation(baseline, cutoff, first)
 
-    def handle_endtag(self, tag):
-        if tag == "h2":
-            self.in_heading = False
 
-    def validate(self, today):
-        days = sorted(self.days)
-        if not 365 <= len(days) <= 373 or days[0].weekday() != 6:
-            raise ValueError("Expected a full GitHub calendar starting on Sunday")
-        if (days[-1] - days[0]).days != len(days) - 1 or abs((today - days[-1]).days) > 1:
-            raise ValueError("Calendar has gaps or is stale")
-        match = re.search(r"([\d,]+)\s+contributions?\b", self.heading)
-        if not match:
-            raise ValueError("Missing annual contribution count")
-        total = int(match[1].replace(",", ""))
-        active = sum(level != 0 for level in self.days.values())
-        if total < active or bool(total) != bool(active):
-            raise ValueError("Contribution count disagrees with calendar")
-        return days, total
+def simulation(baseline, cutoff, first):
+    """Model only the period before the earliest observation, never gaps or totals.
+
+    Shuffle each 14-day block separately. Both recorded zeroes and busy days
+    retain their frequency. Re-running tomorrow does not reshuffle the past.
+    """
+    window = [baseline.get(cutoff - i * DAY, 0) for i in range(14)]
+    start = min((day for day, n in baseline.items() if n), default=first)
+    stars = {}
+    while start > first:
+        block = window.copy()
+        Random(start.toordinal()).shuffle(block)
+        start -= 14 * DAY
+        for index, count in enumerate(block):
+            day = start + index * DAY
+            if day >= first and count:
+                stars[day] = count
+    return stars
+
+
+def intensity(count):
+    # Keep low-frequency days legible even with large daily peaks.
+    return sum(count >= threshold for threshold in (1, 5, 12, 22))
 
 
 def itinerary(levels):
@@ -174,6 +227,8 @@ def scene(mobile):
 def symbols():
     """Reusable pixel sprites. The gem outline is legible without a glow."""
     parts = [
+        '<g id="model"><path fill="#b398ff" d="M-1 -7H1V-4H2V-2H4V-1H7V1H4V2H2V4H1V7H-1V4H-2V2H-4V1H-7V-1H-4V-2H-2V-4H-1Z"/>'
+        '<path fill="#f4e9ff" d="M-1 -3H1V-1H3V1H1V3H-1V1H-3V-1H-1Z"/></g>',
         '<path id="star" d="M-1.5 -7h3v4h2v1.5H7v3H3.5V3h-2v4h-3V3h-2V1.5H-7v-3h3.5V-3h2Z"/>',
         '<g id="tile"><rect x="-8" y="-8" width="16" height="16" rx="2" fill="#1d3154"/>'
         '<path d="M-6 -7H6" stroke="#2a4268"/><path d="M-6 7H6" stroke="#182a4a"/></g>',
@@ -289,9 +344,7 @@ def runner(path, pickups, x0, mobile):
         t = at(frame)
         counter.append(f"{t}{{{score(n)}}}")
         bar.append(f"{t}{{{fill(n-1)}}}{at(frame+.52)}{{{fill(n)}}}")
-        styles.append(f"@keyframes take{day}{{0%,{at(frame-.3)}{{opacity:1}}"
-                      f"{t},{at(period-6)}{{opacity:.26}}{at(period-2)},100%{{opacity:1}}}}"
-                      f".d{day}{{animation:{animation('take'+str(day))}}}")
+        # Reward the pickup with a flash. Never fade older dates into the grid.
         px, py = position(frame)
         if mobile and day // 7 >= 27:
             px, py = px - 540, py + 204
@@ -335,22 +388,34 @@ def footer(width, active, mobile):
     )
 
 
-def render(calendar, today, mobile=False):
-    days, total = calendar.validate(today)
+def render(counts, estimates, mobile=False):
+    days = sorted(counts)
+    total = sum(counts.values())
+    if (not 365 <= len(days) <= 371 or days[0].weekday() != 6
+            or (days[-1] - days[0]).days + 1 != len(days)
+            or any(type(n) is not int or n < 0 for n in counts.values())):
+        raise ValueError("Expected a complete calendar of daily totals")
+    if any(d not in counts or counts[d] or n <= 0 for d, n in estimates.items()):
+        raise ValueError("Simulation must never overlap recorded activity")
     columns = (len(days) + 6) // 7
-    levels = [calendar.days[d] for d in days]
+    levels = [intensity(counts[d]) for d in days]
     width, height = (600, 621) if mobile else (1120, 417)
     x0 = 40 if mobile else (width - (columns-1) * STEP) // 2
     route, hits = itinerary(levels)
     styles, dragon = runner(route, hits, x0, mobile)
-    label = f"{total:,} contribution{'s' if total != 1 else ''}"
+    label = f"{total:,} commit{'s' if total != 1 else ''}"
+    # The day inspector reads only this minimal, anonymous series from its image.
+    series = json.dumps({"first": str(days[0]), "counts": [counts[d] for d in days],
+                         "stars": [i for i, d in enumerate(days) if d in estimates]})
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
         f'<title id="title">lv-xiaoke · Starfall Run · {label} in the last year</title>',
-        f'<desc id="desc">Public GitHub calendar from {days[0]} to {days[-1]}. '
+        f'<metadata id="series">{series}</metadata>',
+        f'<desc id="desc">Combined commit calendar from {days[0]} to {days[-1]}. '
         f'{len(hits)} active days. Each crystal marks one active day. '
-        'Teal, green, purple and gold represent increasing contributions.</desc>',
+        'Star markers simulate the period before available records using a 14-day sample. '
+        'They never count toward commits or active days.</desc>',
         '<defs>', GRADIENTS, symbols(),
         f'<clipPath id="card"><rect width="{width}" height="{height}" rx="18"/></clipPath>',
         '<clipPath id="digit"><rect x="-42" y="-14" width="44" height="28"/></clipPath>',
@@ -360,11 +425,16 @@ def render(calendar, today, mobile=False):
         '<style>', STYLE, '.score text{font-size:21px;font-weight:700;fill:#ffde87}', styles, '</style>',
         '<g clip-path="url(#card)">', scene(mobile),
     ]
+    x = 26 if mobile else 34
     if mobile:
-        parts += [f'<text x="26" y="111" style="font-size:20px;font-weight:bold;fill:white">{label}</text>',
-                  '<text x="26" y="136" style="font-size:17px">in the last year</text>']
+        parts += [f'<text x="26" y="104" style="font-size:20px;font-weight:bold;fill:white">{label}</text>',
+                  '<text x="26" y="126" style="font-size:16px">in the last year</text>']
     else:
-        parts.append(f'<text x="34" y="123" style="font-size:19px;fill:white">{label} in the last year</text>')
+        parts.append(f'<text x="34" y="121" style="font-size:20px;fill:white">{label} in the last year</text>')
+    if estimates:
+        hint = "Simulated pace" if mobile else "Simulated days · 14-day pace"
+        parts.append(f'<use xlink:href="#model" x="{x+7}" y="148"/>'
+                     f'<text x="{x+24}" y="154" style="fill:#c5b5ff;font-size:16px">{hint}</text>')
 
     for i, (day, level) in enumerate(zip(days, levels)):
         col, row = divmod(i, 7)
@@ -377,7 +447,12 @@ def render(calendar, today, mobile=False):
             parts.append(f'<text x="{mx}" y="{my}">{MONTHS[day.month-1]}</text>')
         parts.append(f'<use xlink:href="#tile" x="{x}" y="{y + row*STEP}"/>')
         if level:
-            parts.append(f'<use class="d{i}" xlink:href="#gem{level}" x="{x}" y="{y + row*STEP}"/>')
+            parts.append(f'<use xlink:href="#gem{level}" x="{x}" y="{y + row*STEP}">'
+                         f'<title>{day} · {counts[day]} commits</title></use>')
+        elif day in estimates:
+            style = f'opacity:{0.40 + .145 * intensity(estimates[day]):.3f}'
+            parts.append(f'<use xlink:href="#model" x="{x}" y="{y + row*STEP}" style="{style}">'
+                         f'<title>{day} · simulated, excluded from totals</title></use>')
     parts.extend([
         dragon, footer(width, len(hits), mobile), '</g>',
         f'<rect x="1" y="1" width="{width-2}" height="{height-2}" rx="17" fill="none" stroke="#2d4674" stroke-width="1.5"/>',
@@ -386,28 +461,27 @@ def render(calendar, today, mobile=False):
     return "\n".join(parts)
 
 
-def publish(calendar, today):
-    # Validate both sizes before replacing either one. Never mix dates when
-    # a refresh straddles midnight, or publish a broken response on failure.
+def publish(counts, estimates):
+    """Stage both sizes and the real daily totals before replacing any files."""
     with TemporaryDirectory(dir=ASSETS) as temp:
         targets = ["activity.svg", "activity-mobile.svg"]
         for filename in targets:
-            svg = render(calendar, today, mobile=filename == "activity-mobile.svg")
+            svg = render(counts, estimates, mobile=filename == "activity-mobile.svg")
             ElementTree.fromstring(svg)
             (Path(temp) / filename).write_bytes(svg.encode("utf-8"))
-        for filename in targets:
+        daily = "activity-daily.csv"
+        with (Path(temp) / daily).open("w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file, lineterminator="\n")
+            writer.writerow(["date", "commits"])
+            writer.writerows(sorted(counts.items()))
+        for filename in [*targets, daily]:
             (Path(temp) / filename).replace(ASSETS / filename)
 
 
 def main():
-    request = Request(SOURCE, headers={"Accept": "text/html", "Accept-Language": "en-US",
-                                       "User-Agent": "lv-xiaoke-profile-calendar"})
-    calendar = Calendar()
-    with urlopen(request, timeout=25) as response:
-        calendar.feed(response.read(2_000_000).decode("utf-8"))
-    calendar.close()
-    publish(calendar, datetime.now(timezone.utc).date())
-    print(f"Rendered {len(calendar.days)} public calendar days for desktop and mobile")
+    counts, estimates = read_counts(datetime.now(timezone.utc).date())
+    publish(counts, estimates)
+    print(f"Rendered {sum(counts.values())} commits across {sum(bool(n) for n in counts.values())} days")
 
 
 if __name__ == "__main__":
