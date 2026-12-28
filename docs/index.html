@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b1c">
+  <title>Project Atlas · Xiaoke Lv</title>
+  <link rel="stylesheet" href="atlas.css">
+  <script src="atlas.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://github.com/lv-xiaoke">
+      <svg width="34" height="34" viewBox="0 0 17 17" fill="#ffcd73" aria-hidden="true">
+        <path d="M8 0h1v4h1v2h1v1h2v1h4v1h-4v1h-2v1h-1v2H9v4H8v-4H7v-2H6v-1H4V9H0V8h4V7h2V6h1V4h1z"/>
+        <path d="M7 7h3v3H7z" fill="#fff7de"/>
+      </svg>Xiaoke Lv
+    </a>
+    <span class="page-name" id="title">Project Atlas</span>
+    <button id="language">中文</button>
+    <a href="https://github.com/lv-xiaoke">GitHub ↗</a>
+  </header>
+  <main>
+    <div class="space">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div id="planets"></div>
+      <div class="controls">
+        <button id="minus" aria-label="Zoom out">−</button>
+        <button id="plus" aria-label="Zoom in">+</button>
+        <button id="reset">Reset</button>
+        <span id="hint">Drag to rotate</span>
+      </div>
+    </div>
+    <article aria-live="polite" aria-atomic="true">
+      <div class="meta"><span id="number"></span><span id="category"></span></div>
+      <h1></h1>
+      <p id="description"></p>
+      <ul id="stack"></ul>
+      <a id="visit"></a>
+    </article>
+  </main>
+  <nav aria-label="Projects"></nav>
+  <noscript><a href="https://github.com/lv-xiaoke">View projects on GitHub</a></noscript>
+</body>
+</html>
