@@ -18,14 +18,28 @@ START = "<!-- contributions:start -->"
 END = "<!-- contributions:end -->"
 SEARCH = f"author:{USER} is:pr is:public -user:{USER}"
 MERGED_SEARCH = f"{SEARCH} is:merged"
-FEATURED = ("stablyai/orca", "kubernetes/kubernetes", "farion1231/cc-switch", "rohitg00/agentmemory")
-LABELS = {
-    "stablyai/orca": "Orca",
-    "kubernetes/kubernetes": "Kubernetes",
-    "farion1231/cc-switch": "CC Switch",
-    "rohitg00/agentmemory": "AgentMemory",
-    "codexu/note-gen": "NoteGen",
-    "gibbok/typescript-book": "TypeScript Book",
+# Display name, local pixel-art icon and jewel colour. New projects work without artwork.
+PROJECTS = {
+    "stablyai/orca": ("Orca", "orca", "cyan"),
+    "kubernetes/kubernetes": ("Kubernetes", "kubernetes", "blue"),
+    "farion1231/cc-switch": ("CC Switch", "cc-switch", "purple"),
+    "2dust/v2rayn": ("v2rayN", "v2rayn", "blue"),
+    "rohitg00/agentmemory": ("AgentMemory", "agentmemory", "green"),
+    "codexu/note-gen": ("NoteGen", "note-gen", "rose"),
+    "gibbok/typescript-book": ("TypeScript Book", "typescript-book", "indigo"),
+}
+# Keep the full upstream title and merge date in the link tooltip.
+CAPTIONS = {
+    ("stablyai/orca", 76102): "Show disconnected hosts in the collapsed Bots bar.",
+    ("stablyai/orca", 76101): "Hide the reorder indicator outside Manual sort.",
+    ("stablyai/orca", 69864): "Prevent false /compact success for custom agents.",
+    ("stablyai/orca", 69789): "Skip frame lookups when failed loads lack a frame ID.",
+    ("farion1231/cc-switch", 10732): "Export usage stats and request logs to Excel and CSV.",
+    ("kubernetes/kubernetes", 145067): "Autoload kubeadm completions from the zsh fpath.",
+    ("2dust/v2rayn", 10922): "Keep local Mux settings when refreshing subscriptions.",
+    ("rohitg00/agentmemory", 2086): "Exclude project coverage from automatic repairs.",
+    ("codexu/note-gen", 1398): "Expand or collapse all headings in the outline.",
+    ("gibbok/typescript-book", 321): "Sync three examples in the Chinese edition.",
 }
 QUERY = """
 query($q: String!, $cursor: String) {
@@ -86,8 +100,45 @@ def escape_cell(text: str) -> str:
     return re.sub(r"([\\|*&<>_~\x60\[\]!])", r"\\\1", " ".join(text.splitlines()).strip())
 
 
-def pr_link(item):
-    return f"[#{item['number']}]({item['url']})"
+def icon(name, width):
+    return f'<img src="./assets/oss/{name}.svg" width="{width}" align="absmiddle" alt="">'
+
+
+def pr_line(repo, pr):
+    title = " ".join(pr["title"].split())
+    caption = CAPTIONS.get((repo.lower(), pr["number"]), title)
+    tooltip = escape(f'{title} · Merged {pr["mergedAt"][:10]}')
+    return (f'<a href="{escape(pr["url"])}" title="{tooltip}">#{pr["number"]}</a> '
+            f'{escape(caption)}')
+
+
+def project_row(repo, prs):
+    label, artwork, colour = PROJECTS.get(repo.lower(), (repo.split("/")[1], "repo", "green"))
+    # GitHub strips <wbr>. Use optional line breaks for narrow screens.
+    display = {
+        "Kubernetes": "Kuber&#8203;netes",
+        "AgentMemory": "Agent&#8203;Memory",
+        "TypeScript Book": "Type&#8203;Script Book",
+    }.get(label, escape(label))
+    url = f"https://github.com/{repo}"
+    project = f'<a href="{url}">{icon(artwork, 32)} {display}</a>'
+    stars = f'{prs[0]["repository"]["stargazerCount"]:,}'
+    count = len(prs)
+    # Bound the decorative strip, never the links or the actual count.
+    gems = icon(f"gem-{colour}", 18 if count == 1 else 14) * min(count, 6)
+    status = (f'<strong>{count} {"PR" if count == 1 else "PRs"}</strong> {gems} '
+              '<img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged')
+    entries = [pr_line(repo, pr) for pr in prs]
+    preview = f'{status}<br>{entries[0]}'
+    if count == 1:
+        content = preview
+    else:
+        # Keep the first PR visible even when the rest of the project is collapsed.
+        content = (f'<details open><summary>{preview}</summary>'
+                   + '<br>'.join(entries[1:]) + '</details>')
+    return (f'<tr>\n<td>{project}</td>\n'
+            f'<td align="right">{icon("star", 18)} {stars}</td>\n'
+            f'<td>{content}</td>\n</tr>')
 
 
 def render_public_merged(items) -> str:
@@ -96,41 +147,31 @@ def render_public_merged(items) -> str:
     if not merged:
         raise RuntimeError("No merged external contributions found. Keeping the previous table.")
 
-    # Anchor the overview to four projects; retain every merge in the full list.
     groups = {}
-    for item in sorted(merged, key=lambda pr: (pr["mergedAt"], pr["number"]), reverse=True):
+    for item in sorted(merged, key=lambda pr: pr["number"], reverse=True):
         groups.setdefault(item["repository"]["nameWithOwner"], []).append(item)
-    priority = {name: rank for rank, name in enumerate(FEATURED)}
-    projects = sorted(groups, key=lambda name: priority.get(name.lower(), len(priority)))
+    projects = sorted(groups, key=lambda name: (
+        -groups[name][0]["repository"]["stargazerCount"], name.lower()
+    ))
     search_url = "https://github.com/search?type=pullrequests&q=" + quote_plus(MERGED_SEARCH)
     pr_label = "merged PR" if len(merged) == 1 else "merged PRs"
     project_label = "project" if len(groups) == 1 else "projects"
     lines = [
-        f"**[{len(merged)} {pr_label}]({search_url})** · **{len(groups)} {project_label}**",
+        '<p align="center">',
+        f'  <a href="{escape(search_url)}"><strong>{len(merged)} {pr_label}</strong></a>'
+        f' · {len(groups)} {project_label} · <a href="https://github.com/{USER}?tab=repositories">Repositories</a>',
+        '</p>',
+        "",
+        '## <a name="open-source-contributions"></a>' + icon("chest", 34) + 'Open source',
         "",
         "<table>",
-        '<thead><tr><th align="left" width="280">Project</th>'
-        '<th align="left" width="410">PRs</th><th width="180">Status</th></tr></thead>',
+        '<thead><tr><th align="left" width="230">Project</th>'
+        '<th align="right" width="148">Stars</th>'
+        '<th align="left" width="562">Pull requests &amp; status</th></tr></thead>',
         "<tbody>",
+        *(project_row(repo, groups[repo]) for repo in projects),
+        "</tbody></table>",
     ]
-    for repo in projects[:4]:
-        owner, name = repo.split("/", 1)
-        avatar = f'<img src="https://github.com/{owner}.png?size=40" width="20" alt="" align="absmiddle">'
-        label = LABELS.get(repo.lower(), name)
-        project = f'<a href="https://github.com/{repo}">{avatar} <strong>{escape(label)}</strong></a>'
-        prs = sorted(groups[repo], key=lambda pr: pr["number"], reverse=True)
-        anchors = [f'<a href="{escape(pr["url"])}">#{pr["number"]}</a>' for pr in prs]
-        links = "<br>".join(" ".join(anchors[i:i + 4]) for i in range(0, len(anchors), 4))
-        lines.append(f'<tr><td>{project}</td><td>{links}</td><td align="center">'
-                     '<img src="./assets/merged.svg" width="16" alt="" align="absmiddle"> Merged</td></tr>')
-
-    lines += ["</tbody></table>", "", "<details>", "<summary>View all contributions</summary>"]
-    for repo in projects:
-        stars = groups[repo][0]["repository"]["stargazerCount"]
-        lines += ["", f"**[{repo}](https://github.com/{repo})** · {stars:,} stars", ""]
-        for pr in groups[repo]:
-            lines.append(f"- {pr_link(pr)} {escape_cell(pr['title'])} · {pr['mergedAt'][:10]}")
-    lines += ["", "</details>"]
     return "\n".join(lines)
 
 

@@ -1,6 +1,9 @@
 import json
+import re
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 from scripts import update_contributions as sync
 
@@ -30,8 +33,9 @@ class ContributionsTest(unittest.TestCase):
                  pr(4, author={"login": "someone-else"}), pr(5)]
         items[-1]["repository"]["visibility"] = "PRIVATE"
         result = sync.render_public_merged(items)
-        self.assertIn("1 merged PR]", result)
-        self.assertIn("1 project**", result)
+        self.assertIn("1 merged PR<", result)
+        self.assertIn("1 project ·", result)
+        self.assertNotIn("<details", result)
         self.assertIn("Update 1", result)
         with self.assertRaises(RuntimeError):
             sync.render_public_merged(items[1:])
@@ -40,27 +44,51 @@ class ContributionsTest(unittest.TestCase):
         items = [pr(1), pr(2), pr(3), pr(4, "other/project", title="A | B\n</details> [x](url)")]
         result = sync.render_public_merged(items)
         self.assertEqual(result, sync.render_public_merged(reversed(items)))
-        summary, details = result.split("<details>")
-        self.assertIn("4 merged PRs", summary)
-        self.assertIn("2 projects", summary)
-        self.assertEqual(summary.count("<strong>Orca</strong>"), 1)
-        self.assertNotIn(">+", summary)
+        self.assertIn("4 merged PRs", result)
+        self.assertIn("2 projects", result)
+        self.assertEqual(result.count(" Orca</a>"), 1)
+        self.assertNotIn(">+", result)
         for item in items:
-            self.assertIn(item["url"], summary)
-            self.assertIn(item["url"], details)
-        self.assertEqual(details.count("</details>"), 1)
-        self.assertIn(r"A \| B \</details\> \[x\](url)", details)
-        self.assertIn("1,234 stars", details)
-        self.assertIn("2026-12-01", details)
+            self.assertEqual(result.count(item["url"]), 1)
+        self.assertEqual(result.count("</details>"), 1)
+        self.assertIn("A | B &lt;/details&gt; [x](url)", result)
+        self.assertIn("1,234", result)
+        self.assertIn("2026-12-01", result)
 
-    def test_featured_pr_links_wrap_without_truncation(self):
+    def test_merged_pr_links_stay_visible_without_truncation(self):
         items = [pr(number) for number in range(1, 10)]
-        summary = sync.render_public_merged(items).split("<details>")[0]
-        self.assertNotIn(">+", summary)
-        self.assertEqual([row.count("/pull/") for row in summary.split("<br>")], [4, 4, 1])
+        result = sync.render_public_merged(items)
+        self.assertNotIn(">+", result)
+        self.assertIn("<details open>", result)
+        self.assertIn("9 PRs", result)
         for item in items:
-            link = f'<a href="{item["url"]}">#{item["number"]}</a>'
-            self.assertEqual(summary.count(link), 1)
+            self.assertEqual(result.count(item["url"]), 1)
+            self.assertIn(f'>#{item["number"]}</a>', result)
+            self.assertIn(f"Update {item['number']}", result)
+
+    def test_table_has_every_project_sorted_by_upstream_stars(self):
+        items = [pr(i, f"owner/project-{i}") for i in range(1, 8)]
+        for i, item in enumerate(items):
+            item["repository"]["stargazerCount"] = 110000 + i
+        result = sync.render_public_merged(items)
+        self.assertIn("Repositories</a>", result)
+        self.assertIn(">Stars</th>", result)
+        self.assertIn("Pull requests &amp; status", result)
+        self.assertIn("110,006", result)
+        self.assertEqual(result.count("&nbsp;Merged"), 7)
+        self.assertEqual(re.findall(r' project-(\d)</a>', result), list("7654321"))
+        self.assertEqual(result, sync.render_public_merged(reversed(items)))
+
+    def test_project_art_is_local_and_valid(self):
+        items = [pr(i, name) for i, name in enumerate(sync.PROJECTS, 1)]
+        items.append(pr(88, "new-org/new-project"))
+        result = sync.render_public_merged(items)
+        images = set(re.findall(r'img src="([^"]+)"', result))
+        self.assertGreater(len(images), len(items))
+        for src in images:
+            self.assertTrue(src.startswith("./assets/"), src)
+            svg = Path(__file__).resolve().parents[1] / src
+            self.assertTrue(ElementTree.parse(svg).getroot().tag.endswith("svg"))
 
     @patch.object(sync.subprocess, "check_output")
     def test_pagination_rejects_partial_or_duplicate_results(self, gh):

@@ -53,56 +53,53 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 
 </details>
 
-## <img src="./assets/trophy.svg" width="32" align="absmiddle" alt="">Open Source Contributions
-
 <!-- contributions:start -->
 
-**[10 merged PRs](https://github.com/search?type=pullrequests&q=author%3Alv-xiaoke+is%3Apr+is%3Apublic+-user%3Alv-xiaoke+is%3Amerged)** · **7 projects**
+<p align="center">
+  <a href="https://github.com/search?type=pullrequests&amp;q=author%3Alv-xiaoke+is%3Apr+is%3Apublic+-user%3Alv-xiaoke+is%3Amerged"><strong>10 merged PRs</strong></a> · 7 projects · <a href="https://github.com/lv-xiaoke?tab=repositories">Repositories</a>
+</p>
+
+## <a name="open-source-contributions"></a><img src="./assets/oss/chest.svg" width="34" align="absmiddle" alt="">Open source
 
 <table>
-<thead><tr><th align="left" width="280">Project</th><th align="left" width="410">PRs</th><th width="180">Status</th></tr></thead>
+<thead><tr><th align="left" width="230">Project</th><th align="right" width="148">Stars</th><th align="left" width="562">Pull requests &amp; status</th></tr></thead>
 <tbody>
-<tr><td><a href="https://github.com/stablyai/orca"><img src="https://github.com/stablyai.png?size=40" width="20" alt="" align="absmiddle"> <strong>Orca</strong></a></td><td><a href="https://github.com/stablyai/orca/pull/76102">#76102</a> <a href="https://github.com/stablyai/orca/pull/76101">#76101</a> <a href="https://github.com/stablyai/orca/pull/69864">#69864</a> <a href="https://github.com/stablyai/orca/pull/69789">#69789</a></td><td align="center"><img src="./assets/merged.svg" width="16" alt="" align="absmiddle"> Merged</td></tr>
-<tr><td><a href="https://github.com/kubernetes/kubernetes"><img src="https://github.com/kubernetes.png?size=40" width="20" alt="" align="absmiddle"> <strong>Kubernetes</strong></a></td><td><a href="https://github.com/kubernetes/kubernetes/pull/145067">#145067</a></td><td align="center"><img src="./assets/merged.svg" width="16" alt="" align="absmiddle"> Merged</td></tr>
-<tr><td><a href="https://github.com/farion1231/cc-switch"><img src="https://github.com/farion1231.png?size=40" width="20" alt="" align="absmiddle"> <strong>CC Switch</strong></a></td><td><a href="https://github.com/farion1231/cc-switch/pull/10732">#10732</a></td><td align="center"><img src="./assets/merged.svg" width="16" alt="" align="absmiddle"> Merged</td></tr>
-<tr><td><a href="https://github.com/rohitg00/agentmemory"><img src="https://github.com/rohitg00.png?size=40" width="20" alt="" align="absmiddle"> <strong>AgentMemory</strong></a></td><td><a href="https://github.com/rohitg00/agentmemory/pull/2086">#2086</a></td><td align="center"><img src="./assets/merged.svg" width="16" alt="" align="absmiddle"> Merged</td></tr>
+<tr>
+<td><a href="https://github.com/stablyai/orca"><img src="./assets/oss/orca.svg" width="32" align="absmiddle" alt=""> Orca</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 218,122</td>
+<td><details open><summary><strong>4 PRs</strong> <img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/stablyai/orca/pull/76102" title="fix(bots): show disconnected hosts in the collapsed Bots bar · Merged 2026-12-21">#76102</a> Show disconnected hosts in the collapsed Bots bar.</summary><a href="https://github.com/stablyai/orca/pull/76101" title="fix(bots): hide the reorder indicator outside Manual sort · Merged 2026-12-21">#76101</a> Hide the reorder indicator outside Manual sort.<br><a href="https://github.com/stablyai/orca/pull/69864" title="fix(antigravity): prevent false /compact success for custom agents · Merged 2026-12-23">#69864</a> Prevent false /compact success for custom agents.<br><a href="https://github.com/stablyai/orca/pull/69789" title="fix(browser): skip extension frame lookup on failed loads without frame IDs · Merged 2026-12-15">#69789</a> Skip frame lookups when failed loads lack a frame ID.</details></td>
+</tr>
+<tr>
+<td><a href="https://github.com/farion1231/cc-switch"><img src="./assets/oss/cc-switch.svg" width="32" align="absmiddle" alt=""> CC Switch</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 164,539</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-purple.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/farion1231/cc-switch/pull/10732" title="feat(usage): export usage statistics and request logs to Excel and CSV · Merged 2026-12-28">#10732</a> Export usage stats and request logs to Excel and CSV.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kubernetes/kubernetes"><img src="./assets/oss/kubernetes.svg" width="32" align="absmiddle" alt=""> Kuber&#8203;netes</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 127,950</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-blue.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/kubernetes/kubernetes/pull/145067" title="kubeadm: support autoloading zsh completions from fpath · Merged 2026-12-18">#145067</a> Autoload kubeadm completions from the zsh fpath.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/2dust/v2rayN"><img src="./assets/oss/v2rayn.svg" width="32" align="absmiddle" alt=""> v2rayN</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 123,904</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-blue.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/2dust/v2rayN/pull/10922" title="fix(subscription): preserve local Mux settings when refreshing matching nodes · Merged 2026-12-26">#10922</a> Keep local Mux settings when refreshing subscriptions.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rohitg00/agentmemory"><img src="./assets/oss/agentmemory.svg" width="32" align="absmiddle" alt=""> Agent&#8203;Memory</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 31,155</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-green.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/rohitg00/agentmemory/pull/2086" title="fix(diagnostics): exclude project coverage from automatic repairs · Merged 2026-12-27">#2086</a> Exclude project coverage from automatic repairs.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/codexu/note-gen"><img src="./assets/oss/note-gen.svg" width="32" align="absmiddle" alt=""> NoteGen</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 13,176</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-rose.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/codexu/note-gen/pull/1398" title="feat(#1319): collapse or expand all headings in the outline · Merged 2026-12-26">#1398</a> Expand or collapse all headings in the outline.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gibbok/typescript-book"><img src="./assets/oss/typescript-book.svg" width="32" align="absmiddle" alt=""> Type&#8203;Script Book</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 10,371</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-indigo.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/gibbok/typescript-book/pull/321" title="Sync three TypeScript examples in the Simplified Chinese edition · Merged 2026-12-26">#321</a> Sync three examples in the Chinese edition.</td>
+</tr>
 </tbody></table>
-
-<details>
-<summary>View all contributions</summary>
-
-**[stablyai/orca](https://github.com/stablyai/orca)** · 218,012 stars
-
-- [#69864](https://github.com/stablyai/orca/pull/69864) fix(antigravity): prevent false /compact success for custom agents · 2026-12-23
-- [#76101](https://github.com/stablyai/orca/pull/76101) fix(bots): hide the reorder indicator outside Manual sort · 2026-12-21
-- [#76102](https://github.com/stablyai/orca/pull/76102) fix(bots): show disconnected hosts in the collapsed Bots bar · 2026-12-21
-- [#69789](https://github.com/stablyai/orca/pull/69789) fix(browser): skip extension frame lookup on failed loads without frame IDs · 2026-12-15
-
-**[kubernetes/kubernetes](https://github.com/kubernetes/kubernetes)** · 127,950 stars
-
-- [#145067](https://github.com/kubernetes/kubernetes/pull/145067) kubeadm: support autoloading zsh completions from fpath · 2026-12-18
-
-**[farion1231/cc-switch](https://github.com/farion1231/cc-switch)** · 164,531 stars
-
-- [#10732](https://github.com/farion1231/cc-switch/pull/10732) feat(usage): export usage statistics and request logs to Excel and CSV · 2026-12-28
-
-**[rohitg00/agentmemory](https://github.com/rohitg00/agentmemory)** · 31,154 stars
-
-- [#2086](https://github.com/rohitg00/agentmemory/pull/2086) fix(diagnostics): exclude project coverage from automatic repairs · 2026-12-27
-
-**[gibbok/typescript-book](https://github.com/gibbok/typescript-book)** · 10,371 stars
-
-- [#321](https://github.com/gibbok/typescript-book/pull/321) Sync three TypeScript examples in the Simplified Chinese edition · 2026-12-26
-
-**[2dust/v2rayN](https://github.com/2dust/v2rayN)** · 123,899 stars
-
-- [#10922](https://github.com/2dust/v2rayN/pull/10922) fix(subscription): preserve local Mux settings when refreshing matching nodes · 2026-12-26
-
-**[codexu/note-gen](https://github.com/codexu/note-gen)** · 13,176 stars
-
-- [#1398](https://github.com/codexu/note-gen/pull/1398) feat(#1319): collapse or expand all headings in the outline · 2026-12-26
-
-</details>
 
 <!-- contributions:end -->
 

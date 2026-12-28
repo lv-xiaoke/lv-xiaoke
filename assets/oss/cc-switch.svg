@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>CC Switch</title>
+  <path fill="#433180" fill-rule="evenodd" d="M10 10h13v13H8V10z M10 12v9h11v-9z"/>
+  <path fill="#483083" fill-rule="evenodd" d="M3 9h2V7h16V2h2v2h2v2h2v1h2v2h2v3h-2v2h-2v1h-2v2h-2v2h-2v-5H2v-3h1z"/>
+  <path fill="#8762e6" fill-rule="evenodd" d="M4 10h2V8h16V5h1v1h2v2h2v1h2v3h-2v1h-2v2h-2v1h-1v-4H4z"/>
+  <path fill="#d5c2ff" fill-rule="evenodd" d="M5 10h1V9h17V7h1v1h2v1h1v1h1v1h-4v1h-1v-1H5z"/>
+  <path fill="#fff9ff" fill-rule="evenodd" d="M7 9h14v1H7zM23 8h1v1h1v1h-2z"/>
+  <g transform="rotate(180 16 16)">
+  <path fill="#483083" fill-rule="evenodd" d="M3 9h2V7h16V2h2v2h2v2h2v1h2v2h2v3h-2v2h-2v1h-2v2h-2v2h-2v-5H2v-3h1z"/>
+  <path fill="#8762e6" fill-rule="evenodd" d="M4 10h2V8h16V5h1v1h2v2h2v1h2v3h-2v1h-2v2h-2v1h-1v-4H4z"/>
+  <path fill="#d5c2ff" fill-rule="evenodd" d="M5 10h1V9h17V7h1v1h2v1h1v1h1v1h-4v1h-1v-1H5z"/>
+  <path fill="#fff9ff" fill-rule="evenodd" d="M7 9h14v1H7zM23 8h1v1h1v1h-2z"/>
+  </g>
+</svg>
