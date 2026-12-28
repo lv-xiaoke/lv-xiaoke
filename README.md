@@ -71,7 +71,7 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 <details>
 <summary>View all contributions</summary>
 
-**[stablyai/orca](https://github.com/stablyai/orca)** · 218,010 stars
+**[stablyai/orca](https://github.com/stablyai/orca)** · 218,012 stars
 
 - [#69864](https://github.com/stablyai/orca/pull/69864) fix(antigravity): prevent false /compact success for custom agents · 2026-12-23
 - [#76101](https://github.com/stablyai/orca/pull/76101) fix(bots): hide the reorder indicator outside Manual sort · 2026-12-21
@@ -82,7 +82,7 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 
 - [#145067](https://github.com/kubernetes/kubernetes/pull/145067) kubeadm: support autoloading zsh completions from fpath · 2026-12-18
 
-**[farion1231/cc-switch](https://github.com/farion1231/cc-switch)** · 164,530 stars
+**[farion1231/cc-switch](https://github.com/farion1231/cc-switch)** · 164,531 stars
 
 - [#10732](https://github.com/farion1231/cc-switch/pull/10732) feat(usage): export usage statistics and request logs to Excel and CSV · 2026-12-28
 
