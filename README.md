@@ -66,12 +66,12 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 <tbody>
 <tr>
 <td><a href="https://github.com/stablyai/orca"><img src="./assets/oss/orca.svg" width="32" align="absmiddle" alt=""> Orca</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 218,122</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 218,344</td>
 <td><details open><summary><strong>4 PRs</strong> <img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/stablyai/orca/pull/69864" title="fix(antigravity): prevent false /compact success for custom agents · Merged 2026-12-23">#69864</a> Prevent false /compact success for custom agents.</summary><a href="https://github.com/stablyai/orca/pull/76101" title="fix(bots): hide the reorder indicator outside Manual sort · Merged 2026-12-21">#76101</a> Hide the reorder indicator outside Manual sort.<br><a href="https://github.com/stablyai/orca/pull/76102" title="fix(bots): show disconnected hosts in the collapsed Bots bar · Merged 2026-12-21">#76102</a> Show disconnected hosts in the collapsed Bots bar.<br><a href="https://github.com/stablyai/orca/pull/69789" title="fix(browser): skip extension frame lookup on failed loads without frame IDs · Merged 2026-12-15">#69789</a> Skip frame lookups when failed loads lack a frame ID.</details></td>
 </tr>
 <tr>
 <td><a href="https://github.com/farion1231/cc-switch"><img src="./assets/oss/cc-switch.svg" width="32" align="absmiddle" alt=""> CC Switch</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 164,539</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 164,571</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-purple.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/farion1231/cc-switch/pull/10732" title="feat(usage): export usage statistics and request logs to Excel and CSV · Merged 2026-12-28">#10732</a> Export usage stats and request logs to Excel and CSV.</td>
 </tr>
 <tr>
@@ -81,12 +81,12 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 </tr>
 <tr>
 <td><a href="https://github.com/2dust/v2rayN"><img src="./assets/oss/v2rayn.svg" width="32" align="absmiddle" alt=""> v2rayN</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 123,904</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 123,913</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-blue.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/2dust/v2rayN/pull/10922" title="fix(subscription): preserve local Mux settings when refreshing matching nodes · Merged 2026-12-26">#10922</a> Keep local Mux settings when refreshing subscriptions.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/rohitg00/agentmemory"><img src="./assets/oss/agentmemory.svg" width="32" align="absmiddle" alt=""> Agent&#8203;Memory</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 31,155</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 31,157</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-green.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/rohitg00/agentmemory/pull/2086" title="fix(diagnostics): exclude project coverage from automatic repairs · Merged 2026-12-27">#2086</a> Exclude project coverage from automatic repairs.</td>
 </tr>
 <tr>
