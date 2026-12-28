@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lv-xiaoke/enterprise-rag-qa"><picture><source media="(max-width: 640px)" srcset="./assets/agent-mobile.webp"><img src="./assets/agent.webp" width="55%" alt="Enterprise Agent · 多步调用工具，追问缺失信息，恢复中断的会话。"></picture></a>
-  <a href="https://github.com/lv-xiaoke/enterprise-rag-platform"><picture><source media="(max-width: 640px)" srcset="./assets/rag-mobile.webp"><img src="./assets/rag.webp" width="43%" alt="RAG Platform · 上传 PDF，提问并按页码核对答案。"></picture></a><br>
-  <a href="https://github.com/lv-xiaoke/code_platform"><picture><source media="(max-width: 640px)" srcset="./assets/codetop-mobile.webp"><img src="./assets/codetop.webp" width="45%" alt="CodeTop Local · 筛选高频面试题，在本地运行代码。"></picture></a>
-  <a href="https://github.com/lv-xiaoke/lesson-video-studio"><picture><source media="(max-width: 640px)" srcset="./assets/studio-video-mobile.webp"><img src="./assets/studio-video.webp" width="53%" alt="知帧 · 编写讲稿、配音、预览和导出教学视频。"></picture></a><br>
-  <a href="https://github.com/lv-xiaoke/zhiguang"><picture><source media="(max-width: 640px)" srcset="./assets/zhiguang-mobile.webp"><img src="./assets/zhiguang.webp" width="52%" alt="知光 · 知识社区、智能摘要与问答。"></picture></a>
-  <a href="#user-content-open-source"><picture><source media="(max-width: 640px)" srcset="./assets/opensource-mobile.webp"><img src="./assets/opensource.webp" width="46%" alt="Open Source · 查看已合并的开源贡献。"></picture></a>
+  <a href="https://github.com/stablyai/orca/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="Orca · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/orca-mobile.svg"><img src="./assets/upstream/orca.svg" width="49%" alt="Orca · 修复主机状态显示、排序提示、浏览器与智能体问题。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a>
+  <a href="https://github.com/farion1231/cc-switch/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="CC Switch · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/cc-switch-mobile.svg"><img src="./assets/upstream/cc-switch.svg" width="49%" alt="CC Switch · 导出用量统计与请求日志。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a><br>
+  <a href="https://github.com/kubernetes/kubernetes/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="Kubernetes · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/kubernetes-mobile.svg"><img src="./assets/upstream/kubernetes.svg" width="49%" alt="Kubernetes · 支持从 fpath 自动加载 kubeadm 的 Zsh 补全脚本。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a>
+  <a href="https://github.com/2dust/v2rayN/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="v2rayN · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/v2rayn-mobile.svg"><img src="./assets/upstream/v2rayn.svg" width="49%" alt="v2rayN · 更新订阅时保留本地 Mux 设置。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a><br>
+  <a href="https://github.com/rohitg00/agentmemory/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="AgentMemory · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/agentmemory-mobile.svg"><img src="./assets/upstream/agentmemory.svg" width="49%" alt="AgentMemory · 将项目覆盖率排除在自动修复之外。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a>
+  <a href="https://github.com/codexu/note-gen/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="NoteGen · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/note-gen-mobile.svg"><img src="./assets/upstream/note-gen.svg" width="49%" alt="NoteGen · 支持一键展开或折叠全部大纲标题。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a>
 </p>
 
 <p align="center">
