@@ -55,6 +55,18 @@ class ContributionsTest(unittest.TestCase):
         self.assertIn("1,234", result)
         self.assertIn("2026-12-01", result)
 
+    def test_project_preview_uses_latest_merge_not_highest_number(self):
+        items = [
+            pr(76102, mergedAt="2026-12-21T15:00:00Z"),
+            pr(69864, mergedAt="2026-12-23T09:00:00Z"),
+            pr(76101, mergedAt="2026-12-21T15:00:00Z"),
+        ]
+        result = sync.render_public_merged(items)
+        preview, rest = result.split("</summary>")
+        self.assertIn(">#69864</a>", preview)
+        self.assertLess(rest.index(">#76102</a>"), rest.index(">#76101</a>"))
+        self.assertEqual(result, sync.render_public_merged(reversed(items)))
+
     def test_merged_pr_links_stay_visible_without_truncation(self):
         items = [pr(number) for number in range(1, 10)]
         result = sync.render_public_merged(items)
