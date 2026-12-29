@@ -25,6 +25,9 @@ PROJECTS = {
     "farion1231/cc-switch": ("CC Switch", "cc-switch", "purple"),
     "2dust/v2rayn": ("v2rayN", "v2rayn", "blue"),
     "rohitg00/agentmemory": ("AgentMemory", "agentmemory", "green"),
+    "wanshuiyin/auto-claude-code-research-in-sleep": ("ARIS", "aris", "indigo"),
+    "darkroomengineering/lenis": ("Lenis", "lenis", "rose"),
+    "rybbit-io/rybbit": ("Rybbit", "rybbit", "green"),
     "codexu/note-gen": ("NoteGen", "note-gen", "rose"),
     "gibbok/typescript-book": ("TypeScript Book", "typescript-book", "indigo"),
 }
@@ -36,8 +39,12 @@ CAPTIONS = {
     ("stablyai/orca", 69789): "Skip frame lookups when failed loads lack a frame ID.",
     ("farion1231/cc-switch", 10732): "Export usage stats and request logs to Excel and CSV.",
     ("kubernetes/kubernetes", 145067): "Autoload kubeadm completions from the zsh fpath.",
+    ("2dust/v2rayn", 10948): "Avoid zero-based IPv4 routes on macOS with Xray TUN exclusions.",
     ("2dust/v2rayn", 10922): "Keep local Mux settings when refreshing subscriptions.",
     ("rohitg00/agentmemory", 2086): "Exclude project coverage from automatic repairs.",
+    ("wanshuiyin/auto-claude-code-research-in-sleep", 575): "Report skipped Feishu notifications when the bridge is down.",
+    ("darkroomengineering/lenis", 674): "Allow an undefined Lenis instance in the React context type.",
+    ("rybbit-io/rybbit", 1431): "Remove a broken source map reference from the replay script.",
     ("codexu/note-gen", 1398): "Expand or collapse all headings in the outline.",
     ("gibbok/typescript-book", 321): "Sync three examples in the Chinese edition.",
 }

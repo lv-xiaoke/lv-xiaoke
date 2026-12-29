@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="520" height="160" viewBox="0 -1 520 160" role="img">
-  <title>v2rayN · Preserve Mux settings · Merged pull requests by lv-xiaoke</title>
+  <title>v2rayN · Mux settings and macOS TUN routes · Merged pull requests by lv-xiaoke</title>
   <defs>
     <clipPath id="tile"><rect width="520" height="158" rx="12"/></clipPath>
     <linearGradient id="fade"><stop offset=".428" stop-color="#101335"/><stop offset=".49" stop-color="#101335" stop-opacity=".94"/><stop offset=".55" stop-color="#101335" stop-opacity=".62"/><stop offset=".638" stop-color="#101335" stop-opacity="0"/></linearGradient>
@@ -15,7 +15,7 @@
           <path d="M5 6v7m0-7q0 6.5 7.1 6.5"/>
           <circle cx="5" cy="3.5" r="2.5"/><circle cx="5" cy="15.5" r="2.5"/><circle cx="14.6" cy="12.5" r="2.5"/>
         </g>
-        <text x="27" y="16" font-size="18" font-weight="500" fill="#e6edf8">Preserve Mux settings<tspan font-family="Segoe UI Symbol, system-ui, sans-serif" fill="#ffb692" dx="5" font-size="17">↗</tspan></text>
+        <text x="27" y="16" font-size="18" font-weight="500" fill="#e6edf8">Mux &amp; macOS routes<tspan font-family="Segoe UI Symbol, system-ui, sans-serif" fill="#ffb692" dx="5" font-size="17">↗</tspan></text>
       </g>
     </g>
     <rect x=".9" y=".9" width="518.2" height="156.2" rx="11" stroke="#a8c6ea" stroke-opacity=".28" stroke-width="1.8" fill="none"/>

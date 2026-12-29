@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Lenis</title>
+  <path fill="#36213f" d="M3 1h10v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1z"/>
+  <path fill="#aa416f" d="M4 4h3v1H6v4h1v1h2v1h4v2H6v-1H5v-1H4z"/>
+  <path fill="#ff87b5" d="M3 3h4v1H6v5h1v1h3V9h2V8h1v4H6v-1H4v-1H3z"/>
+  <path fill="#ffe0ee" d="M3 3h3v1H4v5H3zm2 7h1v1H5zm2 0h3v1H7zm3-1h2v1h-2z"/>
+</svg>
