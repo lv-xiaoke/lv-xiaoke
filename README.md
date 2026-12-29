@@ -66,37 +66,37 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 <tbody>
 <tr>
 <td><a href="https://github.com/stablyai/orca"><img src="./assets/oss/orca.svg" width="32" align="absmiddle" alt=""> Orca</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 220,359</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 221,300</td>
 <td><details open><summary><strong>4 PRs</strong> <img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/stablyai/orca/pull/69864" title="fix(antigravity): prevent false /compact success for custom agents · Merged 2026-12-23">#69864</a> Prevent false /compact success for custom agents.</summary><a href="https://github.com/stablyai/orca/pull/76101" title="fix(bots): hide the reorder indicator outside Manual sort · Merged 2026-12-21">#76101</a> Hide the reorder indicator outside Manual sort.<br><a href="https://github.com/stablyai/orca/pull/76102" title="fix(bots): show disconnected hosts in the collapsed Bots bar · Merged 2026-12-21">#76102</a> Show disconnected hosts in the collapsed Bots bar.<br><a href="https://github.com/stablyai/orca/pull/69789" title="fix(browser): skip extension frame lookup on failed loads without frame IDs · Merged 2026-12-15">#69789</a> Skip frame lookups when failed loads lack a frame ID.</details></td>
 </tr>
 <tr>
 <td><a href="https://github.com/farion1231/cc-switch"><img src="./assets/oss/cc-switch.svg" width="32" align="absmiddle" alt=""> CC Switch</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 164,730</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 164,851</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-purple.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/farion1231/cc-switch/pull/10732" title="feat(usage): export usage statistics and request logs to Excel and CSV · Merged 2026-12-28">#10732</a> Export usage stats and request logs to Excel and CSV.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/kubernetes/kubernetes"><img src="./assets/oss/kubernetes.svg" width="32" align="absmiddle" alt=""> Kuber&#8203;netes</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 127,990</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 127,999</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-blue.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/kubernetes/kubernetes/pull/145067" title="kubeadm: support autoloading zsh completions from fpath · Merged 2026-12-18">#145067</a> Autoload kubeadm completions from the zsh fpath.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/2dust/v2rayN"><img src="./assets/oss/v2rayn.svg" width="32" align="absmiddle" alt=""> v2rayN</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 123,965</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 124,001</td>
 <td><details open><summary><strong>2 PRs</strong> <img src="./assets/oss/gem-blue.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-blue.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/2dust/v2rayN/pull/10948" title="fix(tun): avoid zero-based IPv4 routes on macOS with Xray exclusions · Merged 2026-12-28">#10948</a> Avoid zero-based IPv4 routes on macOS with Xray TUN exclusions.</summary><a href="https://github.com/2dust/v2rayN/pull/10922" title="fix(subscription): preserve local Mux settings when refreshing matching nodes · Merged 2026-12-26">#10922</a> Keep local Mux settings when refreshing subscriptions.</details></td>
 </tr>
 <tr>
 <td><a href="https://github.com/rohitg00/agentmemory"><img src="./assets/oss/agentmemory.svg" width="32" align="absmiddle" alt=""> Agent&#8203;Memory</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 31,168</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 31,174</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-green.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/rohitg00/agentmemory/pull/2086" title="fix(diagnostics): exclude project coverage from automatic repairs · Merged 2026-12-27">#2086</a> Exclude project coverage from automatic repairs.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep"><img src="./assets/oss/aris.svg" width="32" align="absmiddle" alt=""> ARIS</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 21,420</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 21,442</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-indigo.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/575" title="fix(feishu-notify): report skipped delivery when the bridge is down · Merged 2026-12-28">#575</a> Report skipped Feishu notifications when the bridge is down.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/darkroomengineering/lenis"><img src="./assets/oss/lenis.svg" width="32" align="absmiddle" alt=""> Lenis</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 18,082</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 18,084</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-rose.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/darkroomengineering/lenis/pull/674" title="fix(react): reflect the initial undefined Lenis context instance · Merged 2026-12-28">#674</a> Allow an undefined Lenis instance in the React context type.</td>
 </tr>
 <tr>
@@ -106,7 +106,7 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 </tr>
 <tr>
 <td><a href="https://github.com/codexu/note-gen"><img src="./assets/oss/note-gen.svg" width="32" align="absmiddle" alt=""> NoteGen</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 13,181</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 13,184</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-rose.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/codexu/note-gen/pull/1398" title="feat(#1319): collapse or expand all headings in the outline · Merged 2026-12-26">#1398</a> Expand or collapse all headings in the outline.</td>
 </tr>
 <tr>
