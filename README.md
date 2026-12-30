@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/stablyai/orca/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="Orca · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/orca-mobile.svg"><img src="./assets/upstream/orca.svg" width="49%" alt="Orca · 修复主机状态显示、排序提示、浏览器与智能体问题。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a>
-  <a href="https://github.com/farion1231/cc-switch/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="CC Switch · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/cc-switch-mobile.svg"><img src="./assets/upstream/cc-switch.svg" width="49%" alt="CC Switch · 导出用量统计与请求日志。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a><br>
+  <a href="https://github.com/farion1231/cc-switch/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="CC Switch · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/cc-switch-mobile.svg"><img src="./assets/upstream/cc-switch.svg" width="49%" alt="CC Switch · 补全手输模型 ID 的参数，导出用量统计与请求日志。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a><br>
   <a href="https://github.com/kubernetes/kubernetes/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="Kubernetes · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/kubernetes-mobile.svg"><img src="./assets/upstream/kubernetes.svg" width="49%" alt="Kubernetes · 支持从 fpath 自动加载 kubeadm 的 Zsh 补全脚本。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a>
   <a href="https://github.com/2dust/v2rayN/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="v2rayN · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/v2rayn-mobile.svg"><img src="./assets/upstream/v2rayn.svg" width="49%" alt="v2rayN · 更新订阅时保留本地 Mux 设置，修复 macOS 上的 Xray TUN 路由问题。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a><br>
   <a href="https://github.com/rohitg00/agentmemory/pulls?q=is%3Apr+is%3Amerged+author%3Alv-xiaoke" title="AgentMemory · View merged PRs by lv-xiaoke"><picture><source media="(max-width: 640px)" srcset="./assets/upstream/agentmemory-mobile.svg"><img src="./assets/upstream/agentmemory.svg" width="49%" alt="AgentMemory · 将项目覆盖率排除在自动修复之外。查看 lv-xiaoke 在该项目已合并的 PR。"></picture></a>
@@ -56,7 +56,7 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 <!-- contributions:start -->
 
 <p align="center">
-  <a href="https://github.com/search?type=pullrequests&amp;q=author%3Alv-xiaoke+is%3Apr+is%3Apublic+-user%3Alv-xiaoke+is%3Amerged"><strong>23 merged PRs</strong></a> · 11 projects · <a href="https://github.com/lv-xiaoke?tab=repositories">Repositories</a>
+  <a href="https://github.com/search?type=pullrequests&amp;q=author%3Alv-xiaoke+is%3Apr+is%3Apublic+-user%3Alv-xiaoke+is%3Amerged"><strong>26 merged PRs</strong></a> · 13 projects · <a href="https://github.com/lv-xiaoke?tab=repositories">Repositories</a>
 </p>
 
 ## <a name="open-source-contributions"></a><img src="./assets/oss/chest.svg" width="34" align="absmiddle" alt="">Open source
@@ -66,27 +66,32 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 <tbody>
 <tr>
 <td><a href="https://github.com/stablyai/orca"><img src="./assets/oss/orca.svg" width="32" align="absmiddle" alt=""> Orca</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 224,217</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 224,668</td>
 <td><details open><summary><strong>4 PRs</strong> <img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-cyan.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/stablyai/orca/pull/69864" title="fix(antigravity): prevent false /compact success for custom agents · Merged 2026-12-23">#69864</a> Prevent false /compact success for custom agents.</summary><a href="https://github.com/stablyai/orca/pull/76101" title="fix(bots): hide the reorder indicator outside Manual sort · Merged 2026-12-21">#76101</a> Hide the reorder indicator outside Manual sort.<br><a href="https://github.com/stablyai/orca/pull/76102" title="fix(bots): show disconnected hosts in the collapsed Bots bar · Merged 2026-12-21">#76102</a> Show disconnected hosts in the collapsed Bots bar.<br><a href="https://github.com/stablyai/orca/pull/69789" title="fix(browser): skip extension frame lookup on failed loads without frame IDs · Merged 2026-12-15">#69789</a> Skip frame lookups when failed loads lack a frame ID.</details></td>
 </tr>
 <tr>
 <td><a href="https://github.com/farion1231/cc-switch"><img src="./assets/oss/cc-switch.svg" width="32" align="absmiddle" alt=""> CC Switch</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 165,144</td>
-<td><strong>1 PR</strong> <img src="./assets/oss/gem-purple.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/farion1231/cc-switch/pull/10732" title="feat(usage): export usage statistics and request logs to Excel and CSV · Merged 2026-12-28">#10732</a> Export usage stats and request logs to Excel and CSV.</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 165,195</td>
+<td><details open><summary><strong>2 PRs</strong> <img src="./assets/oss/gem-purple.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-purple.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/farion1231/cc-switch/pull/11104" title="feat(pi): fill empty limits when a typed model ID loses focus · Merged 2026-12-30">#11104</a> Fill missing limits after a user types a model ID.</summary><a href="https://github.com/farion1231/cc-switch/pull/10732" title="feat(usage): export usage statistics and request logs to Excel and CSV · Merged 2026-12-28">#10732</a> Export usage stats and request logs to Excel and CSV.</details></td>
 </tr>
 <tr>
 <td><a href="https://github.com/kubernetes/kubernetes"><img src="./assets/oss/kubernetes.svg" width="32" align="absmiddle" alt=""> Kuber&#8203;netes</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 128,019</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 128,021</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-blue.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/kubernetes/kubernetes/pull/145067" title="kubeadm: support autoloading zsh completions from fpath · Merged 2026-12-18">#145067</a> Autoload kubeadm completions from the zsh fpath.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/2dust/v2rayN"><img src="./assets/oss/v2rayn.svg" width="32" align="absmiddle" alt=""> v2rayN</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 124,106</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 124,117</td>
 <td><details open><summary><strong>2 PRs</strong> <img src="./assets/oss/gem-blue.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-blue.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/2dust/v2rayN/pull/10948" title="fix(tun): avoid zero-based IPv4 routes on macOS with Xray exclusions · Merged 2026-12-28">#10948</a> Avoid zero-based IPv4 routes on macOS with Xray TUN exclusions.</summary><a href="https://github.com/2dust/v2rayN/pull/10922" title="fix(subscription): preserve local Mux settings when refreshing matching nodes · Merged 2026-12-26">#10922</a> Keep local Mux settings when refreshing subscriptions.</details></td>
 </tr>
 <tr>
+<td><a href="https://github.com/ruvnet/ruflo"><img src="./assets/oss/ruflo.svg" width="32" align="absmiddle" alt=""> Ruflo</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 85,670</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-cyan.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/ruvnet/ruflo/pull/5481" title="fix(federation): pin plugin command examples and bump to 0.4.2 · Merged 2026-12-30">#5481</a> Pin the federation runtime in plugin examples.</td>
+</tr>
+<tr>
 <td><a href="https://github.com/CherryHQ/cherry-studio"><img src="./assets/oss/cherry-studio.svg" width="32" align="absmiddle" alt=""> Cherry Studio</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 54,967</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 54,968</td>
 <td><details open><summary><strong>5 PRs</strong> <img src="./assets/oss/gem-rose.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-rose.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-rose.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-rose.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-rose.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/CherryHQ/cherry-studio/pull/30738" title="fix(composer): stop replaying dismissed slash queries before existing text · Merged 2026-12-30">#30738</a> Keep dismissed slash menus closed while typing.</summary><a href="https://github.com/CherryHQ/cherry-studio/pull/30724" title="fix(pi-runtime): route bare NUL output redirects to /dev/null in Windows Git Bash · Merged 2026-12-29">#30724</a> Fix NUL redirects in Windows Git Bash.<br><a href="https://github.com/CherryHQ/cherry-studio/pull/30720" title="docs(api-gateway): show how to list models and send a local chat request · Merged 2026-12-29">#30720</a> Show how to call the local gateway in Python.<br><a href="https://github.com/CherryHQ/cherry-studio/pull/30717" title="docs(website): link to the archived V1 guides from the version comparison · Merged 2026-12-29">#30717</a> Link to the archived V1 guides.<br><a href="https://github.com/CherryHQ/cherry-studio/pull/30723" title="fix(protocol): keep the AppImage URL handler pointed at the original executable · Merged 2026-12-29">#30723</a> Keep AppImage URL handlers working after remounts.</details></td>
 </tr>
 <tr>
@@ -95,9 +100,14 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-green.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/rohitg00/agentmemory/pull/2086" title="fix(diagnostics): exclude project coverage from automatic repairs · Merged 2026-12-27">#2086</a> Exclude project coverage from automatic repairs.</td>
 </tr>
 <tr>
+<td><a href="https://github.com/monicahq/monica"><img src="./assets/oss/monica.svg" width="32" align="absmiddle" alt=""> Monica</a></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 26,174</td>
+<td><strong>1 PR</strong> <img src="./assets/oss/gem-purple.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/monicahq/monica/pull/8463" title="fix(possessions): require a return before marking an item sold · Merged 2026-12-30">#8463</a> Require a return before marking a loaned item as sold.</td>
+</tr>
+<tr>
 <td><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep"><img src="./assets/oss/aris.svg" width="32" align="absmiddle" alt=""> ARIS</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 21,494</td>
-<td><details open><summary><strong>5 PRs</strong> <img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/606" title="docs(setup): walk through paper writing on Windows · Merged 2026-12-30">#606</a> docs(setup): walk through paper writing on Windows</summary><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/605" title="feat(research-wiki): link index entries to their Markdown notes · Merged 2026-12-30">#605</a> feat(research-wiki): link index entries to their Markdown notes<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/604" title="docs(research-wiki): show how to ingest from local TeX and code · Merged 2026-12-30">#604</a> docs(research-wiki): show how to ingest from local TeX and code<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/603" title="docs(feishu): distinguish bot chats from ARIS checkpoint replies · Merged 2026-12-30">#603</a> docs(feishu): distinguish bot chats from ARIS checkpoint replies<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/575" title="fix(feishu-notify): report skipped delivery when the bridge is down · Merged 2026-12-28">#575</a> Report skipped Feishu notifications when the bridge is down.</details></td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 21,504</td>
+<td><details open><summary><strong>5 PRs</strong> <img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""><img src="./assets/oss/gem-indigo.svg" width="14" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/606" title="docs(setup): walk through paper writing on Windows · Merged 2026-12-30">#606</a> Walk through writing a paper on Windows.</summary><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/605" title="feat(research-wiki): link index entries to their Markdown notes · Merged 2026-12-30">#605</a> Link research wiki entries to their Markdown notes.<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/604" title="docs(research-wiki): show how to ingest from local TeX and code · Merged 2026-12-30">#604</a> Show how to build wiki notes from local TeX and code.<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/603" title="docs(feishu): distinguish bot chats from ARIS checkpoint replies · Merged 2026-12-30">#603</a> Clarify how Feishu chats and workflow replies differ.<br><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/575" title="fix(feishu-notify): report skipped delivery when the bridge is down · Merged 2026-12-28">#575</a> Report skipped Feishu notifications when the bridge is down.</details></td>
 </tr>
 <tr>
 <td><a href="https://github.com/darkroomengineering/lenis"><img src="./assets/oss/lenis.svg" width="32" align="absmiddle" alt=""> Lenis</a></td>
@@ -106,12 +116,12 @@ Java 21 · Spring Boot · Redis · Kafka · Spring AI
 </tr>
 <tr>
 <td><a href="https://github.com/rybbit-io/rybbit"><img src="./assets/oss/rybbit.svg" width="32" align="absmiddle" alt=""> Rybbit</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 13,536</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 13,537</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-green.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/rybbit-io/rybbit/pull/1431" title="fix(server): remove stale source map reference from replay script · Merged 2026-12-28">#1431</a> Remove a broken source map reference from the replay script.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/codexu/note-gen"><img src="./assets/oss/note-gen.svg" width="32" align="absmiddle" alt=""> NoteGen</a></td>
-<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 13,185</td>
+<td align="right"><img src="./assets/oss/star.svg" width="18" align="absmiddle" alt=""> 13,184</td>
 <td><strong>1 PR</strong> <img src="./assets/oss/gem-rose.svg" width="18" align="absmiddle" alt=""> <img src="./assets/merged.svg" width="16" align="absmiddle" alt="">&nbsp;Merged<br><a href="https://github.com/codexu/note-gen/pull/1398" title="feat(#1319): collapse or expand all headings in the outline · Merged 2026-12-26">#1398</a> Expand or collapse all headings in the outline.</td>
 </tr>
 <tr>

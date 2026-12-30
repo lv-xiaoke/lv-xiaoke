@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Monica</title>
+  <path fill="#443075" d="M3 1h10v1h1v2h1v3h-1v1h1v3h-1v3h-1v1H3v-1H2V2h1z"/>
+  <path fill="#9767ed" d="M3 2h10v11H3z"/>
+  <path fill="#ceb6ff" d="M4 2h9v1H5v9H4zM4 13h9v1H4z"/>
+  <path fill="#523990" d="M1 4h4v2H1zM1 8h4v2H1zM1 11h4v2H1z"/>
+  <path fill="#ffdb84" d="M1 4h3v1H1zM1 8h3v1H1zM1 11h3v1H1zM13 4h1v2h-1z"/>
+  <path fill="#93f3de" d="M13 8h1v2h-1z"/>
+  <path fill="#64399a" d="M6 6h1V5h2v1h1V5h2v1h1v3h-1v1h-1v1h-1v1H9v-1H8v-1H7V9H6z"/>
+  <path fill="#fff3e9" d="M6 5h2v1h1V5h2v1h1v2h-1v1h-1v1H9v1H8v-1H7V9H6V8H5V6h1z"/>
+  <path fill="#ff709c" d="M6 6h2v1h1V6h2v2h-1v1H9v1H8V9H7V8H6z"/>
+</svg>
