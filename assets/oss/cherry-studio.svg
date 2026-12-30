@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Cherry Studio</title>
+  <path fill="#275449" d="M7 1h3v2h1v2h1v5h-2V6H9V4H8v2H7v1H6v2H4V6h1V5h1V3h1z"/>
+  <path fill="#70be54" d="M7 3h1v2H7v1H6v1H5V6h1V5h1zM9 3h1v2h1v4h-1V5H9z"/>
+  <path fill="#216253" d="M9 1h4v1h2v3h-4V4H9z"/>
+  <path fill="#7bd85d" d="M10 2h3v1h1v1h-3V3h-1z"/>
+  <path fill="#c8fa8a" d="M10 2h2v1h-2z"/>
+  <g id="cherry">
+    <path fill="#772343" d="M2 7h4v1h1v1h1v4H7v1H6v1H2v-1H1v-1H0V9h1V8h1z"/>
+    <path fill="#cb2149" d="M2 8h4v1h1v4H6v1H2v-1H1V9h1z"/>
+    <path fill="#ff4860" d="M2 8h4v1h1v2H6v1H5v1H2v-1H1V9h1z"/>
+    <path fill="#ffd6c8" d="M2 9h2v1H3v1H2z"/>
+    <path fill="#ff8591" d="M5 12h1v1H5z"/>
+  </g>
+  <use href="#cherry" x="8" y="1"/>
+</svg>
